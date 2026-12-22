@@ -109,3 +109,15 @@ describe('PowerShell parser', () => {
     expect(await names(`pwsh -Command "Get-Content .env"`)).toContain('get-content .env');
   });
 });
+
+describe('wasm files', () => {
+  it('finds the tree-sitter runtime and both grammars', async () => {
+    const { existsSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { findWasmDir } = await import('../src/index.js');
+    const dir = findWasmDir();
+    expect(['web-tree-sitter.wasm', 'tree-sitter.wasm'].some((f) => existsSync(join(dir, f)))).toBe(true);
+    expect(existsSync(join(dir, 'tree-sitter-bash.wasm'))).toBe(true);
+    expect(existsSync(join(dir, 'tree-sitter-powershell.wasm'))).toBe(true);
+  });
+});

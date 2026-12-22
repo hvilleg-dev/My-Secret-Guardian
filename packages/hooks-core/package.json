@@ -7,21 +7,48 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
   },
-  "files": ["dist", "wasm", "README.md", "LICENSE"],
+  "files": [
+    "dist",
+    "wasm",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "wasm": "node scripts/copy-wasm.mjs",
     "build": "node scripts/copy-wasm.mjs && tsc -p ."
   },
-  "keywords": ["ai-agents", "hooks", "claude-code", "codex", "cursor", "gemini-cli", "tree-sitter", "bash", "powershell", "parser", "seguridad", "agentes-ia"],
-  "repository": { "type": "git", "url": "git+https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos.git", "directory": "packages/hooks-core" },
+  "keywords": [
+    "ai-agents",
+    "hooks",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini-cli",
+    "tree-sitter",
+    "bash",
+    "powershell",
+    "parser",
+    "seguridad",
+    "agentes-ia"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos.git",
+    "directory": "packages/hooks-core"
+  },
   "dependencies": {
-    "web-tree-sitter": "0.25.10"
+    "web-tree-sitter": "0.27.3"
   },
   "devDependencies": {
     "tree-sitter-bash": "0.25.1",
     "tree-sitter-powershell": "0.26.6"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

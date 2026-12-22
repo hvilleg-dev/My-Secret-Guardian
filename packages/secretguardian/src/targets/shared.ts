@@ -18,7 +18,9 @@ export function readJson(path: string): Json {
     if (typeof v !== 'object' || v === null || Array.isArray(v)) throw new Error('not an object');
     return v as Json;
   } catch (err) {
-    throw new Error(`${path} is not valid JSON, so SecretGuardian will not touch it (${err instanceof Error ? err.message : String(err)})`);
+    throw new Error(`${path} is not valid JSON, so SecretGuardian will not touch it (${err instanceof Error ? err.message : String(err)})`, {
+      cause: err,
+    });
   }
 }
 
