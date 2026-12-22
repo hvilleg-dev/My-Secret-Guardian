@@ -17,7 +17,7 @@
   "keywords": ["ai-agents", "hooks", "claude-code", "codex", "cursor", "gemini-cli", "tree-sitter", "bash", "powershell", "parser", "seguridad", "agentes-ia"],
   "repository": { "type": "git", "url": "git+https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos.git", "directory": "packages/hooks-core" },
   "dependencies": {
-    "web-tree-sitter": "0.25.10"
+    "web-tree-sitter": "0.27.3"
   },
   "devDependencies": {
     "tree-sitter-bash": "0.25.1",
