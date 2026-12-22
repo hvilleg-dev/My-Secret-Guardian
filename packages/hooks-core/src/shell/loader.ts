@@ -48,10 +48,9 @@ export function findWasmDir(): string {
 async function init(): Promise<void> {
   if (!initPromise) {
     const dir = findWasmDir();
-    const runtime = join(dir, 'tree-sitter.wasm');
-    initPromise = Parser.init(
-      existsSync(runtime) ? { locateFile: () => runtime } : undefined,
-    );
+    // The runtime is web-tree-sitter.wasm since web-tree-sitter 0.27 (tree-sitter.wasm before)
+    const runtime = ['web-tree-sitter.wasm', 'tree-sitter.wasm'].map((f) => join(dir, f)).find((p) => existsSync(p));
+    initPromise = Parser.init(runtime ? { locateFile: () => runtime } : undefined);
   }
   return initPromise;
 }

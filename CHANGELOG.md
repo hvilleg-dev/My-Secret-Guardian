@@ -4,6 +4,8 @@ All notable changes are listed here. This project follows [Semantic Versioning](
 
 ## Unreleased
 
+- Dependencies: web-tree-sitter 0.27.3 (its runtime file is now `web-tree-sitter.wasm`; the loader accepts both names), eslint 10, vitest 5, esbuild 0.28, @types/node 26. Parser output is unchanged.
+
 ## 0.1.0 - 2026-12-22
 
 First version. / Primera versión.
