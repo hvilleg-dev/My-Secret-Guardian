@@ -1,0 +1,11 @@
+{
+  "input": {
+    "session_id": "test-session",
+    "cwd": "/home/dev/project",
+    "hook_event_name": "BeforeTool",
+    "tool_name": "read_file",
+    "tool_input": { "file_path": "secrets/prod.pem" }
+  },
+  "expect": { "agent": "gemini-cli", "kind": "read", "filePaths": ["secrets/prod.pem"] },
+  "deny": { "stdout": { "decision": "deny", "reason": "blocked" }, "exitCode": 0 }
+}

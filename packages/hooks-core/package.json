@@ -1,0 +1,27 @@
+{
+  "name": "secretguardian-hooks-core",
+  "version": "0.1.0",
+  "description": "SecretGuardian hooks core: tree-sitter bash and PowerShell command parser plus hook adapters for Claude Code, Codex, Cursor and Gemini CLI. Núcleo de hooks del Guardián de Secretos.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist", "wasm", "README.md", "LICENSE"],
+  "scripts": {
+    "wasm": "node scripts/copy-wasm.mjs",
+    "build": "node scripts/copy-wasm.mjs && tsc -p ."
+  },
+  "keywords": ["ai-agents", "hooks", "claude-code", "codex", "cursor", "gemini-cli", "tree-sitter", "bash", "powershell", "parser", "seguridad", "agentes-ia"],
+  "repository": { "type": "git", "url": "git+https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos.git", "directory": "packages/hooks-core" },
+  "dependencies": {
+    "web-tree-sitter": "0.25.10"
+  },
+  "devDependencies": {
+    "tree-sitter-bash": "0.25.1",
+    "tree-sitter-powershell": "0.26.6"
+  },
+  "engines": { "node": ">=20" }
+}

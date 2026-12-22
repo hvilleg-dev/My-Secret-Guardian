@@ -1,0 +1,15 @@
+{
+  "input": {
+    "session_id": "test-session",
+    "cwd": "/home/dev/project",
+    "hook_event_name": "PreToolUse",
+    "turn_id": "turn-2",
+    "tool_name": "exec_command",
+    "tool_input": { "command": ["bash", "-lc", "cat .env"] }
+  },
+  "expect": { "agent": "codex", "kind": "shell", "command": "bash -lc 'cat .env'" },
+  "deny": {
+    "stdout": { "hookSpecificOutput": { "hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "blocked" } },
+    "exitCode": 0
+  }
+}

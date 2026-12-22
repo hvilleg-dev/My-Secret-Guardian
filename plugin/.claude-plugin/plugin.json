@@ -1,0 +1,12 @@
+{
+  "name": "secretguardian",
+  "displayName": "SecretGuardian",
+  "version": "0.1.0",
+  "description": "Keeps Claude Code away from secrets (.env, SSH keys, cloud credentials) and destructive commands, with a tree-sitter shell parser. El Guardián de Secretos.",
+  "author": { "name": "hvilleg-dev", "url": "https://github.com/hvilleg-dev" },
+  "homepage": "https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos",
+  "repository": "https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos",
+  "license": "MIT",
+  "keywords": ["security", "secrets", "dotenv", "hooks", "seguridad", "secretos"],
+  "hooks": "./hooks/hooks.json"
+}

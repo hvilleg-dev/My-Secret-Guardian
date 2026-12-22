@@ -1,0 +1,10 @@
+node_modules/
+dist/
+packages/*/wasm/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+!/plugin/dist/

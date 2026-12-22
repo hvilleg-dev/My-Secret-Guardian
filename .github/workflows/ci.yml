@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Lint and type-check
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: No GPL/AGPL dependencies
+        run: npm run check:licenses
+      - name: Plugin bundle is up to date
+        run: |
+          npm run bundle:plugin
+          git diff --exit-code -- plugin/dist
+      - name: Generator still works (new pack + new adapter)
+        run: |
+          tmp="$(mktemp -d)"
+          cp -r packages templates scripts package.json vitest.config.ts tsconfig.base.json "$tmp"/
+          ln -s "$PWD/node_modules" "$tmp/node_modules"
+          cd "$tmp"
+          node scripts/new.mjs pack example-pack
+          node scripts/new.mjs adapter example-agent
+          npx vitest run
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

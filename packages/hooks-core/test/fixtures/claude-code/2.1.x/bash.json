@@ -1,0 +1,17 @@
+{
+  "input": {
+    "session_id": "test-session",
+    "transcript_path": "/tmp/fake/transcript.jsonl",
+    "cwd": "/home/dev/project",
+    "permission_mode": "default",
+    "hook_event_name": "PreToolUse",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_fake",
+    "tool_input": { "command": "cd src && cat ../.env", "description": "Show env" }
+  },
+  "expect": { "agent": "claude-code", "kind": "shell", "command": "cd src && cat ../.env", "cwd": "/home/dev/project" },
+  "deny": {
+    "stdout": { "hookSpecificOutput": { "hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "blocked" } },
+    "exitCode": 0
+  }
+}

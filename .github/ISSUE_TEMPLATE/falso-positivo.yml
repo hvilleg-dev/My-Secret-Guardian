@@ -1,0 +1,39 @@
+name: "False positive / Falso positivo"
+description: "SecretGuardian blocked something safe · El Guardián de Secretos bloqueó algo seguro"
+title: "[falso positivo] "
+labels: ["false-positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Please remove any real secret before posting. / ¡Gracias! Quita cualquier secreto real antes de publicar.
+  - type: input
+    id: command
+    attributes:
+      label: "Command or file / Comando o archivo"
+      description: "The exact command, or the tool and path · El comando exacto, o la herramienta y la ruta"
+      placeholder: "git push --force-with-lease origin feature"
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: "Rule id in the message / Id de la regla en el mensaje"
+      placeholder: "git-push-force"
+  - type: dropdown
+    id: agent
+    attributes:
+      label: "Agent / Agente"
+      options: [Claude Code, Codex, Cursor, Gemini CLI, "secretguardian check", Other / Otro]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: "Why is it safe? / ¿Por qué es seguro?"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Version / Versión (secretguardian --version)"

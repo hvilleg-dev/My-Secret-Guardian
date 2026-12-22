@@ -1,0 +1,13 @@
+{
+  "input": {
+    "session_id": "test-session",
+    "transcript_path": "/tmp/fake/chat.json",
+    "cwd": "/home/dev/project",
+    "hook_event_name": "BeforeTool",
+    "timestamp": "2026-12-22T00:00:00Z",
+    "tool_name": "run_shell_command",
+    "tool_input": { "command": "docker system prune -a -f", "description": "clean" }
+  },
+  "expect": { "agent": "gemini-cli", "kind": "shell", "command": "docker system prune -a -f" },
+  "deny": { "stdout": { "decision": "deny", "reason": "blocked" }, "exitCode": 0 }
+}

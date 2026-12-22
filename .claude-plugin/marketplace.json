@@ -1,0 +1,12 @@
+{
+  "name": "secretguardian",
+  "owner": { "name": "hvilleg-dev" },
+  "description": "SecretGuardian plugin for Claude Code · el Guardián de Secretos",
+  "plugins": [
+    {
+      "name": "secretguardian",
+      "source": "./plugin",
+      "description": "Blocks reads of .env and keys and destructive commands before they run."
+    }
+  ]
+}

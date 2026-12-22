@@ -1,0 +1,18 @@
+{
+  "input": {
+    "conversation_id": "conv-fake",
+    "generation_id": "gen-fake",
+    "model": "fake-model",
+    "hook_event_name": "beforeShellExecution",
+    "cursor_version": "1.7.2",
+    "workspace_roots": ["/home/dev/project"],
+    "command": "rm -rf ~",
+    "cwd": "/home/dev/project",
+    "sandbox": false
+  },
+  "expect": { "agent": "cursor", "kind": "shell", "command": "rm -rf ~" },
+  "deny": {
+    "stdout": { "permission": "deny", "user_message": "blocked", "agent_message": "blocked" },
+    "exitCode": 0
+  }
+}

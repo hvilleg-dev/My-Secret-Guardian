@@ -1,0 +1,27 @@
+import type { HookAdapter } from './types.js';
+import { baseEvent, normalizeToolCall } from './shared.js';
+
+/**
+ * __TITLE__ hooks.
+ * Docs checked: TODO link to the agent's hook docs, and the date you read them.
+ * Fixtures: test/fixtures/__ID__/<version>/
+ */
+export const __CAMEL__: HookAdapter = {
+  id: '__ID__',
+  displayName: '__TITLE__',
+  // Return true only for payloads that clearly come from this agent (a field only it sends).
+  detect: (p) => 'TODO_unique_field' in p,
+  normalize(payload) {
+    // Map the agent's tool names. Shell tools carry tool_input.command; read/write tools carry a path.
+    return normalizeToolCall(baseEvent('__ID__', payload), payload, {
+      shell: new Set(['TODO_shell_tool']),
+      read: new Set(['TODO_read_tool']),
+      write: new Set(['TODO_write_tool']),
+    });
+  },
+  format(_event, decision) {
+    // Print exactly what the agent expects. `allow` must not skip the agent's own prompts.
+    if (decision.action === 'allow') return { stdout: '', stderr: '', exitCode: 0 };
+    return { stdout: JSON.stringify({ decision: 'deny', reason: decision.reason ?? 'Blocked by policy' }), stderr: '', exitCode: 0 };
+  },
+};

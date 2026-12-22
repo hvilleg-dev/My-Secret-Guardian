@@ -1,0 +1,28 @@
+import { join } from 'node:path';
+import { arr, hookInstalled, obj, readJson, stringify, syncHookGroups } from './shared.js';
+import type { Target } from './types.js';
+
+/**
+ * __TITLE__: config files that SecretGuardian writes.
+ * Docs checked: TODO link and date.
+ */
+export const __CAMEL__Target: Target = {
+  id: '__ID__',
+  displayName: '__TITLE__',
+  compile(ctx) {
+    // TODO: use the agent's real config path and hook shape. Merge, never overwrite the person's settings.
+    const path = join(ctx.base, '.__ID__', 'settings.json');
+    const settings = readJson(path);
+    syncHookGroups(arr(obj(settings, 'hooks'), 'PreToolUse'), {
+      hooks: [{ type: 'command', command: ctx.hookCommand('__ID__') }],
+    });
+    // TODO: also write native rules from ctx.patterns (files) and ctx.natives (commands) if the agent has them.
+    return { files: [{ path, content: stringify(settings), agent: '__ID__', what: 'hook' }], notes: [] };
+  },
+  layers(ctx) {
+    return {
+      hook: hookInstalled([join(ctx.root, '.__ID__', 'settings.json'), join(ctx.home, '.__ID__', 'settings.json')], '__ID__'),
+      nativePatterns: [],
+    };
+  },
+};

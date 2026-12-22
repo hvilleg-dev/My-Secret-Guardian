@@ -1,0 +1,16 @@
+{
+  "input": {
+    "conversation_id": "conv-fake",
+    "hook_event_name": "beforeReadFile",
+    "cursor_version": "1.7.2",
+    "workspace_roots": ["/home/dev/project"],
+    "file_path": "/home/dev/project/.env",
+    "content": "FAKE_KEY=not-a-real-value",
+    "attachments": []
+  },
+  "expect": { "agent": "cursor", "kind": "read", "filePaths": ["/home/dev/project/.env"], "cwd": "/home/dev/project" },
+  "deny": {
+    "stdout": { "permission": "deny", "user_message": "blocked", "agent_message": "blocked" },
+    "exitCode": 0
+  }
+}

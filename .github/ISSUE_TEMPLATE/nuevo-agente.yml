@@ -1,0 +1,22 @@
+name: "Support a new agent / Soportar un agente nuevo"
+description: "Add an adapter for another coding agent · Agrega un adaptador para otro agente"
+title: "[agente] "
+labels: ["new-adapter"]
+body:
+  - type: input
+    id: agent
+    attributes:
+      label: "Agent / Agente"
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: "Link to its hook or rules docs / Enlace a su documentación de hooks o reglas"
+    validations:
+      required: true
+  - type: textarea
+    id: payload
+    attributes:
+      label: "Example hook payload (fake values) / Ejemplo de payload (valores falsos)"
+      render: json

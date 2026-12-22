@@ -1,0 +1,28 @@
+import { hasFlag, nameOf } from './helpers.js';
+import type { RulePack } from './types.js';
+
+/**
+ * __TITLE__ rule pack.
+ * Enable it in .secretguardian.yml: `packs: [..., __ID__]`.
+ * Docs: CONTRIBUTING.md, section "Add a rule pack".
+ */
+export const __CAMEL__Pack: RulePack = {
+  id: '__ID__',
+  en: 'TODO: what this pack protects, in one English line',
+  es: 'TODO: qué protege este paquete, en una línea en español',
+  // Optional: files this pack protects from reads (gitignore syntax, ~ = home folder)
+  files: [],
+  rules: [
+    {
+      id: '__ID__-example',
+      severity: 'deny',
+      en: 'TODO: what the command does and why it is blocked',
+      es: 'TODO: qué hace el comando y por qué se bloquea',
+      // `cmd` is one command after sudo/env/bash -c/... were peeled off.
+      // cmd.name is the command (lowercase cmdlet for PowerShell aliases via nameOf), cmd.args its arguments.
+      match: (cmd) => nameOf(cmd) === 'example-tool' && hasFlag(cmd.args, '--wipe-everything'),
+      // Optional: token prefixes copied into each agent's own rules as a first layer
+      native: [['example-tool', '--wipe-everything']],
+    },
+  ],
+};

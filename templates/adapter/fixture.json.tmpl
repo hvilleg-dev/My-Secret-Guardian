@@ -1,0 +1,10 @@
+{
+  "input": {
+    "TODO_unique_field": "fake",
+    "cwd": "/home/dev/project",
+    "tool_name": "TODO_shell_tool",
+    "tool_input": { "command": "cat .env" }
+  },
+  "expect": { "agent": "__ID__", "kind": "shell", "command": "cat .env" },
+  "deny": { "stdout": { "decision": "deny", "reason": "blocked" }, "exitCode": 0 }
+}

@@ -1,0 +1,32 @@
+name: "Add a rule / Agrega una regla"
+description: "A dangerous command or secret file SecretGuardian should catch · Un comando peligroso o archivo secreto que debería detectar"
+title: "[regla] "
+labels: ["new-rule"]
+body:
+  - type: textarea
+    id: command
+    attributes:
+      label: "Commands to block or ask about / Comandos a bloquear o preguntar"
+      description: "One per line, with variations (flags in another order, sudo, bash -c...) · Uno por línea, con variantes"
+    validations:
+      required: true
+  - type: textarea
+    id: safe
+    attributes:
+      label: "Similar commands that must keep working / Comandos parecidos que deben seguir funcionando"
+  - type: dropdown
+    id: severity
+    attributes:
+      label: "Severity / Severidad"
+      options: ["deny (block) / bloquear", "ask (confirm) / preguntar"]
+  - type: input
+    id: pack
+    attributes:
+      label: "Pack / Paquete"
+      description: "secrets, destructive, git, docker, sql, cloud, or a new one / o uno nuevo"
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: "Contribution / Contribución"
+      options:
+        - label: "I'd like to open the PR myself / Quiero abrir el PR yo"

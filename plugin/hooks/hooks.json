@@ -1,0 +1,17 @@
+{
+  "description": "SecretGuardian checks every shell command and file access before it runs.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/secretguardian.mjs\" hook --agent claude-code",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

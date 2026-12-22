@@ -1,0 +1,19 @@
+{
+  "input": {
+    "session_id": "test-session",
+    "transcript_path": null,
+    "cwd": "/home/dev/project",
+    "hook_event_name": "PreToolUse",
+    "model": "fake-model",
+    "permission_mode": "default",
+    "turn_id": "turn-1",
+    "tool_name": "Bash",
+    "tool_use_id": "call_fake",
+    "tool_input": { "command": "git push --force origin main" }
+  },
+  "expect": { "agent": "codex", "kind": "shell", "command": "git push --force origin main" },
+  "deny": {
+    "stdout": { "hookSpecificOutput": { "hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "blocked" } },
+    "exitCode": 0
+  }
+}

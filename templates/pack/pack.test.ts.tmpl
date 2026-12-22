@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest';
+import { Evaluator, normalizePolicy } from '../src/index.js';
+import { sandbox } from './helpers.js';
+
+const { root, home } = sandbox();
+const ev = new Evaluator(normalizePolicy({ packs: ['__ID__'] }), root, home);
+const check = async (command: string) =>
+  (await ev.evaluate({ kind: 'shell', command, shell: 'bash', filePaths: [], globs: [], cwd: root })).action;
+
+describe('__ID__ pack', () => {
+  it('blocks what it should', async () => {
+    expect(await check('example-tool --wipe-everything')).toBe('deny');
+  });
+  it('leaves safe commands alone (add the false positives people report here)', async () => {
+    expect(await check('example-tool --help')).toBe('allow');
+  });
+});
