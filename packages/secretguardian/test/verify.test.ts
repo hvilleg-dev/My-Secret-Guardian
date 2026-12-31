@@ -5,6 +5,16 @@ import { dirname } from 'node:path';
 import { sandbox } from './helpers.js';
 
 describe('verify', () => {
+  it('does not list its own policy, lock and rules files as possible secrets', () => {
+    const { root, home } = sandbox({
+      '.secretguardian.yml': 'version: 1\n',
+      '.secretguardian.lock.json': '{}\n',
+      '.codex/rules/secretguardian.rules': '# rules\n',
+      'config/secret-notes.txt': 'fake\n',
+    });
+    expect(verify(DEFAULT_POLICY, root, home).uncovered).toEqual(['config/secret-notes.txt']);
+  });
+
   it('shows every protected file as visible before compile and blocked after', () => {
     const { root, home } = sandbox({ '.env': 'FAKE=1\n', 'api/token.txt': 'fake\n', 'README.md': '# x\n', '~/.ssh/id_rsa': 'fake\n' });
     const before = verify(DEFAULT_POLICY, root, home);

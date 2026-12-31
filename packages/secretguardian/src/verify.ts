@@ -25,6 +25,8 @@ const SUSPICIOUS = picomatch(
   ['**/*secret*', '**/*credential*', '**/*token*', '**/*.pem', '**/*.key', '**/id_*', '**/.env*', '**/*.keystore', '**/*.jks', '**/*.kdbx', '**/.htpasswd'],
   { dot: true, nocase: true },
 );
+/** Files SecretGuardian writes itself: they hold rules, not secrets. */
+const OWN_FILES = /(^|\/)(\.secretguardian\.(yml|yaml|lock\.json)|\.codex\/rules\/secretguardian\.rules|\.gemini\/policies\/secretguardian\.toml)$/;
 const NOT_SUSPICIOUS = /\.(md|ts|js|mjs|cjs|tsx|jsx|py|go|rs|java|rb|php|cs|json\.map|pub|example|sample|template)$/i;
 
 /** Which protected files each agent can see, given what is installed in the project and the home folder. */
@@ -46,7 +48,7 @@ export function verify(policy: Policy, root: string, home: string, policyPath?: 
   for (const { shown, abs } of candidates) {
     const m = matcher.match(abs, root);
     if (!m) {
-      if (SUSPICIOUS(shown) && !NOT_SUSPICIOUS.test(shown)) uncovered.push(shown);
+      if (SUSPICIOUS(shown) && !NOT_SUSPICIOUS.test(shown) && !OWN_FILES.test(shown)) uncovered.push(shown);
       continue;
     }
     const row: Record<string, Visibility> = {};

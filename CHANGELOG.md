@@ -33,6 +33,8 @@ The `secretguardian` CLI and the Claude Code plugin move to 0.2.0. `secretguardi
 - README and the main docs are in English, each with a Spanish version (`*.es.md`) linked at the top.
 - CI runs on Linux (Node 20, 22, 24), Windows and macOS, and smoke-tests the built CLI.
 - A test keeps the CLI, the npm package, the plugin and this changelog on the same version.
+- README images: banner, a how-it-works diagram and screenshots of real runs (`check`, `compile` + `verify`, the hook's reply), made by `scripts/screenshots.py`; social preview image in `docs/assets/`.
+- `secretguardian verify` no longer lists its own files (`.secretguardian.yml`, the lock file, the Codex rules file) as files that look like secrets.
 - Code of conduct, `.gitattributes` (LF line endings), `.editorconfig`, npm `homepage`, `bugs` and `author` fields.
 - Dependencies: web-tree-sitter 0.27.3 (its runtime file is now `web-tree-sitter.wasm`; the loader accepts both names), eslint 10, vitest 5, esbuild 0.28, @types/node 26. Parser output is unchanged.
 
