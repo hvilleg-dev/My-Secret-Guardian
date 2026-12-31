@@ -10,7 +10,7 @@ What SecretGuardian writes for each agent, the docs it was checked against, and 
 - Writes `.claude/settings.json`: `permissions.deny` with `Read(<pattern>)` for every protected file and `Bash(<prefix>)` / `Bash(<prefix> *)` for native command prefixes; `permissions.ask` for ask rules; a `PreToolUse` hook for `Bash|PowerShell|Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob`.
 - `Read(...)` denies also block Edit and Write on the same path.
 - Limits of the native layer (from Claude Code's docs): it does not see `/bin/rm`, `bash -c '...'` or files read by scripts. The hook covers these.
-- Plugin: `plugin/` in this repo, installed with `/plugin marketplace add hvilleg-dev/secret-guardian-guardian-de-secretos`.
+- Plugin: `plugin/` in this repo, installed with `/plugin marketplace add hvilleg-dev/My-Secret-Guardian`.
 - `allow` from the hook prints nothing, so Claude Code's own prompts stay.
 
 ## OpenAI Codex CLI

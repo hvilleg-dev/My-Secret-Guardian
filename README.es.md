@@ -4,7 +4,7 @@
 
 **Impide que los agentes de IA para programar (Claude Code, OpenAI Codex, Cursor, Gemini CLI) lean tus secretos, como archivos `.env` y llaves SSH, y que ejecuten comandos destructivos. Un solo archivo de política para todos los agentes.**
 
-[![CI](https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos/actions/workflows/ci.yml/badge.svg)](https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos/actions/workflows/ci.yml)
+[![CI](https://github.com/hvilleg-dev/My-Secret-Guardian/actions/workflows/ci.yml/badge.svg)](https://github.com/hvilleg-dev/My-Secret-Guardian/actions/workflows/ci.yml)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
 ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933)
 ![Sin telemetría](https://img.shields.io/badge/telemetr%C3%ADa-ninguna-blue)
@@ -30,7 +30,7 @@
 **Plugin de Claude Code** (sin npm):
 
 ```text
-/plugin marketplace add hvilleg-dev/secret-guardian-guardian-de-secretos
+/plugin marketplace add hvilleg-dev/My-Secret-Guardian
 /plugin install secretguardian@secretguardian
 ```
 
@@ -46,8 +46,8 @@ secretguardian verify    # muestra qué archivos protegidos todavía ve cada age
 Mientras tanto, instálalo desde el código:
 
 ```bash
-git clone https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos
-cd secret-guardian-guardian-de-secretos
+git clone https://github.com/hvilleg-dev/My-Secret-Guardian
+cd My-Secret-Guardian
 npm ci && npm run build && npm link -w secretguardian
 ```
 
@@ -151,7 +151,7 @@ Lee [ARCHITECTURE.es.md](ARCHITECTURE.es.md) y luego [CONTRIBUTING.es.md](CONTRI
 
 **¿Es un sandbox?** No. Impide que el agente pida leer un secreto o ejecutar un comando destructivo. Un programa que el agente inicia todavía puede leer archivos por su cuenta. Úsalo junto con un sandbox y credenciales con el mínimo de permisos.
 
-**Bloqueó algo que no debía.** Apaga la regla o bájala a `ask` en `.secretguardian.yml`, y abre un [issue de falso positivo](https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos/issues/new/choose) con el comando y el id de la regla.
+**Bloqueó algo que no debía.** Apaga la regla o bájala a `ask` en `.secretguardian.yml`, y abre un [issue de falso positivo](https://github.com/hvilleg-dev/My-Secret-Guardian/issues/new/choose) con el comando y el id de la regla.
 
 **Encontré una forma de saltarlo.** Repórtala en privado: mira [SECURITY.es.md](SECURITY.es.md).
 

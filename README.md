@@ -4,7 +4,7 @@
 
 **Keep AI coding agents (Claude Code, OpenAI Codex, Cursor, Gemini CLI) from reading your secrets, like `.env` files and SSH keys, and from running destructive commands. One policy file, every agent.**
 
-[![CI](https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos/actions/workflows/ci.yml/badge.svg)](https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos/actions/workflows/ci.yml)
+[![CI](https://github.com/hvilleg-dev/My-Secret-Guardian/actions/workflows/ci.yml/badge.svg)](https://github.com/hvilleg-dev/My-Secret-Guardian/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933)
 ![No telemetry](https://img.shields.io/badge/telemetry-none-blue)
@@ -30,7 +30,7 @@
 **Claude Code plugin** (no npm needed):
 
 ```text
-/plugin marketplace add hvilleg-dev/secret-guardian-guardian-de-secretos
+/plugin marketplace add hvilleg-dev/My-Secret-Guardian
 /plugin install secretguardian@secretguardian
 ```
 
@@ -46,8 +46,8 @@ secretguardian verify    # shows which protected files each agent can still see
 Until then, install from source:
 
 ```bash
-git clone https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos
-cd secret-guardian-guardian-de-secretos
+git clone https://github.com/hvilleg-dev/My-Secret-Guardian
+cd My-Secret-Guardian
 npm ci && npm run build && npm link -w secretguardian
 ```
 
@@ -151,7 +151,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md), then [CONTRIBUTING.md](CONTRIBUTING.md)
 
 **Is it a sandbox?** No. It stops the agent from asking to read a secret or run a destructive command. A program the agent starts can still read files on its own. Use it together with a sandbox and least-privilege credentials.
 
-**It blocked something it shouldn't.** Turn the rule off or lower it to `ask` in `.secretguardian.yml`, and please open a [false positive issue](https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos/issues/new/choose) with the command and the rule id.
+**It blocked something it shouldn't.** Turn the rule off or lower it to `ask` in `.secretguardian.yml`, and please open a [false positive issue](https://github.com/hvilleg-dev/My-Secret-Guardian/issues/new/choose) with the command and the rule id.
 
 **I found a way around it.** Please report it privately: see [SECURITY.md](SECURITY.md).
 

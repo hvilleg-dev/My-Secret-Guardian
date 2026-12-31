@@ -7,8 +7,8 @@ Thanks for helping! Issues and PRs in English or Spanish are welcome. Please fol
 ## Setup
 
 ```bash
-git clone https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos
-cd secret-guardian-guardian-de-secretos
+git clone https://github.com/hvilleg-dev/My-Secret-Guardian
+cd My-Secret-Guardian
 npm ci
 npm run build   # copies the tree-sitter .wasm files and compiles TypeScript
 npm test

@@ -11,6 +11,6 @@ secretguardian init && secretguardian compile && secretguardian verify
 - Blocks `cat .env`, `python -c "open('.env')"`, `find -exec cat`, `xargs cat`, `rm -rf ~`, force pushes and more. Asks first for `curl | sh` and printing tokens.
 - No telemetry, no network calls.
 
-Docs: [English](https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos#readme) · [Español](https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos/blob/main/README.es.md)
+Docs: [English](https://github.com/hvilleg-dev/My-Secret-Guardian#readme) · [Español](https://github.com/hvilleg-dev/My-Secret-Guardian/blob/main/README.es.md)
 
 MIT

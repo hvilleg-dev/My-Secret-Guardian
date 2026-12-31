@@ -7,8 +7,8 @@
 ## Preparar
 
 ```bash
-git clone https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos
-cd secret-guardian-guardian-de-secretos
+git clone https://github.com/hvilleg-dev/My-Secret-Guardian
+cd My-Secret-Guardian
 npm ci
 npm run build   # copia los archivos .wasm de tree-sitter y compila TypeScript
 npm test

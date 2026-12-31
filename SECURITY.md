@@ -4,7 +4,7 @@
 
 ## Reporting a way around SecretGuardian
 
-If you find a way to get a protected file read, or a blocked command run, past SecretGuardian, please report it privately through GitHub's [Report a vulnerability](https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos/security/advisories/new) form (Security tab), not in a public issue.
+If you find a way to get a protected file read, or a blocked command run, past SecretGuardian, please report it privately through GitHub's [Report a vulnerability](https://github.com/hvilleg-dev/My-Secret-Guardian/security/advisories/new) form (Security tab), not in a public issue.
 
 Please include:
 

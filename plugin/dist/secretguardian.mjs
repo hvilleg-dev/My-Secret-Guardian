@@ -14732,7 +14732,7 @@ function protectedPatterns(policy) {
   return [.../* @__PURE__ */ new Set([...packFiles(policy.packs), ...policy.files.deny])];
 }
 var DEFAULT_POLICY_YAML = `# SecretGuardian policy \xB7 Pol\xEDtica del Guardi\xE1n de Secretos
-# Docs: https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos/blob/main/docs/policy.md
+# Docs: https://github.com/hvilleg-dev/My-Secret-Guardian/blob/main/docs/policy.md
 version: 1
 
 # Rule packs \xB7 Paquetes de reglas (secretguardian rules)

@@ -4,7 +4,7 @@
 
 ## Reportar una forma de saltarse el Guardián de Secretos
 
-Si encuentras una forma de leer un archivo protegido, o de ejecutar un comando bloqueado, sin que el Guardián de Secretos lo detenga, repórtala en privado desde el formulario [Report a vulnerability](https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos/security/advisories/new) de GitHub (pestaña Security), no en un issue público.
+Si encuentras una forma de leer un archivo protegido, o de ejecutar un comando bloqueado, sin que el Guardián de Secretos lo detenga, repórtala en privado desde el formulario [Report a vulnerability](https://github.com/hvilleg-dev/My-Secret-Guardian/security/advisories/new) de GitHub (pestaña Security), no en un issue público.
 
 Incluye por favor:
 

@@ -1,6 +1,6 @@
 # secretguardian-hooks-core
 
-Hooks core of [SecretGuardian](https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos) · Núcleo de hooks del Guardián de Secretos.
+Hooks core of [SecretGuardian](https://github.com/hvilleg-dev/My-Secret-Guardian) · Núcleo de hooks del Guardián de Secretos.
 
 - `parseCommand(text, 'bash' | 'powershell')`: tree-sitter parser that returns every command a line would run (compound commands, `$(...)`, `bash -c`, `eval`, `pwsh -Command`, heredocs as data, wrappers like `sudo` removed).
 - Hook adapters for Claude Code, Codex, Cursor and Gemini CLI: `normalizeHookInput`, `formatHookOutput`, `runHook`, `registerAdapter`.
