@@ -4,6 +4,8 @@ All notable changes are listed here. This project follows [Semantic Versioning](
 
 ## Unreleased
 
+- Dependabot no longer proposes TypeScript 6.1 or newer, which typescript-eslint does not support yet (it breaks `npm ci`).
+
 ## 0.2.0 - 2026-12-31
 
 The `secretguardian` CLI and the Claude Code plugin move to 0.2.0. `secretguardian-hooks-core` is unchanged and stays at 0.1.0.
