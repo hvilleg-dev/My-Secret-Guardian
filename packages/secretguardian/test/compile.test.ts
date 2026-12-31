@@ -24,7 +24,7 @@ describe('compile (project scope)', () => {
       '.cursorignore': 'node_modules\n',
     });
     const r = apply({ policy: DEFAULT_POLICY, root, home, scope: 'project', targets: BUILTIN });
-    expect(r.files.map((f) => f.path.replace(root, ''))).toEqual([
+    expect(r.files.map((f) => f.path.replace(root, '').split('\\').join('/'))).toEqual([
       '/.claude/settings.json',
       '/.codex/rules/secretguardian.rules',
       '/.codex/hooks.json',
@@ -60,7 +60,7 @@ describe('compile (project scope)', () => {
     apply({ policy, root, home, scope: 'project' });
     const first = readFileSync(join(root, '.claude/settings.json'), 'utf8');
     const again = compile({ policy, root, home, scope: 'project' });
-    expect(again.files.find((f) => f.path.endsWith('.claude/settings.json'))?.content).toBe(first);
+    expect(again.files.find((f) => f.path.split('\\').join('/').endsWith('.claude/settings.json'))?.content).toBe(first);
     expect(json(join(root, '.claude/settings.json')).permissions.deny).toContain('Read(./config/prod.yml)');
 
     apply({ policy: normalizePolicy({ packs: ['git'] }), root, home, scope: 'project' });

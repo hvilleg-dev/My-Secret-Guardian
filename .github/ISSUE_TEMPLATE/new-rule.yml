@@ -1,6 +1,6 @@
 name: "Add a rule / Agrega una regla"
 description: "A dangerous command or secret file SecretGuardian should catch · Un comando peligroso o archivo secreto que debería detectar"
-title: "[regla] "
+title: "[rule] "
 labels: ["new-rule"]
 body:
   - type: textarea

@@ -1,6 +1,6 @@
 name: "False positive / Falso positivo"
 description: "SecretGuardian blocked something safe · El Guardián de Secretos bloqueó algo seguro"
-title: "[falso positivo] "
+title: "[false positive] "
 labels: ["false-positive"]
 body:
   - type: markdown

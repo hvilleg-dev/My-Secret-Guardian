@@ -1,8 +1,8 @@
-# Agents · Agentes
+# Agents
+
+**English** · [Español](agents.es.md)
 
 What SecretGuardian writes for each agent, the docs it was checked against, and known limits. Formats change often: if something here is out of date, please open an issue with a link to the new docs.
-
-Lo que el Guardián de Secretos escribe para cada agente, la documentación revisada y los límites conocidos.
 
 ## Claude Code
 
@@ -10,7 +10,7 @@ Lo que el Guardián de Secretos escribe para cada agente, la documentación revi
 - Writes `.claude/settings.json`: `permissions.deny` with `Read(<pattern>)` for every protected file and `Bash(<prefix>)` / `Bash(<prefix> *)` for native command prefixes; `permissions.ask` for ask rules; a `PreToolUse` hook for `Bash|PowerShell|Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob`.
 - `Read(...)` denies also block Edit and Write on the same path.
 - Limits of the native layer (from Claude Code's docs): it does not see `/bin/rm`, `bash -c '...'` or files read by scripts. The hook covers these.
-- Plugin: `plugin/` in this repo, installed with `/plugin marketplace add hvilleg-dev/secret-guardian-guardian-de-secretos`.
+- Plugin: `plugin/` in this repo, installed with `/plugin marketplace add hvilleg-dev/My-Secret-Guardian`.
 - `allow` from the hook prints nothing, so Claude Code's own prompts stay.
 
 ## OpenAI Codex CLI
@@ -36,6 +36,6 @@ Lo que el Guardián de Secretos escribe para cada agente, la documentación revi
 - Gemini CLI allows the action when a hook prints invalid JSON, so the hook always prints JSON (`{}` for allow).
 - `ask` becomes `deny` with a note.
 
-## Not supported yet · Todavía no
+## Not supported yet
 
 Windsurf, Cline, Roo Code, Aider, GitHub Copilot agent, Amp, Grok Build's terminal UI. Each is a good first adapter: see [good-first-issues.md](good-first-issues.md).

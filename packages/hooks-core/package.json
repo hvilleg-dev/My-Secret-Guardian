@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "description": "SecretGuardian hooks core: tree-sitter bash and PowerShell command parser plus hook adapters for Claude Code, Codex, Cursor and Gemini CLI. Núcleo de hooks del Guardián de Secretos.",
   "license": "MIT",
+  "homepage": "https://github.com/hvilleg-dev/My-Secret-Guardian#readme",
+  "bugs": { "url": "https://github.com/hvilleg-dev/My-Secret-Guardian/issues" },
+  "author": "hvilleg-dev (https://github.com/hvilleg-dev)",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -38,7 +41,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos.git",
+    "url": "git+https://github.com/hvilleg-dev/My-Secret-Guardian.git",
     "directory": "packages/hooks-core"
   },
   "dependencies": {

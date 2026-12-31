@@ -1,8 +1,8 @@
-# Policy reference · Referencia de la política
+# Policy reference
+
+**English** · [Español](policy.es.md)
 
 The policy lives in `.secretguardian.yml` at the project root. SecretGuardian looks for it from the current folder upwards, then in `~/.secretguardian.yml`, and otherwise uses the built-in default. Create one with `secretguardian init`.
-
-La política vive en `.secretguardian.yml` en la raíz del proyecto. Se busca desde la carpeta actual hacia arriba, luego en `~/.secretguardian.yml`, y si no hay, se usa la incluida por defecto.
 
 ```yaml
 version: 1
@@ -28,7 +28,7 @@ hook:
   on_parse_error: allow          # allow | ask | deny when a command cannot be parsed cleanly
 ```
 
-## File patterns · Patrones de archivos
+## File patterns
 
 gitignore syntax, with one addition for the home folder:
 
@@ -40,9 +40,15 @@ gitignore syntax, with one addition for the home folder:
 | `secrets/` | everything inside a `secrets` folder at the root |
 | `~/.ssh/**` | paths under your home folder |
 
-`allow` wins over `deny`. Paths in commands are resolved from the folder the command runs in, and `~`, `$HOME` and `$env:USERPROFILE` are expanded.
+`allow` wins over `deny`. Paths in commands are resolved from the folder the command runs in, following any `cd` earlier in the same line, and `~`, `$HOME` and `$env:USERPROFILE` are expanded.
 
-## Custom command rules · Reglas propias
+### Protected by the `secrets` pack
+
+`.env`, `.env.*`, `.envrc`, `.dev.vars`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa`, `id_dsa`, `id_ecdsa`, `id_ed25519`, `.npmrc`, `.pypirc`, `.netrc`, `.git-credentials`, `.pgpass`, `.terraformrc`, `*.kdbx`, `credentials.json`, `service-account*.json`, `*.tfstate`, `*.tfstate.backup`, `~/.ssh/**`, `~/.aws/credentials`, `~/.config/gcloud/**`, `~/.azure/**`, `~/.kube/config`, `~/.docker/config.json`, `~/.config/gh/hosts.yml`.
+
+If your project commits a file on this list on purpose (for example an `.envrc` with no secrets), add it to `files.allow`.
+
+## Custom command rules
 
 ```yaml
 commands:
@@ -56,19 +62,21 @@ commands:
 
 Prefix rules are also copied into each agent's native rules. Regex rules only run in the hook.
 
-## What counts as reading a file · Qué cuenta como leer un archivo
+## What counts as reading a file
 
 The hook treats these as reads of a protected file:
 
-- Readers and copiers: `cat`, `less`, `head`, `tail`, `grep`, `rg`, `sed`, `awk`, `base64`, `xxd`, `strings`, `cp`, `scp`, `rsync`, `tar`, `jq`, `source`, `curl`/`wget` (for `@file` uploads), `Get-Content`, `Select-String`, `Copy-Item`, and more.
+- Readers and copiers: `cat`, `less`, `head`, `tail`, `grep`, `rg`, `sed`, `awk`, `base64`, `xxd`, `strings`, `dd`, `cp`, `scp`, `rsync`, `tar`, `jq`, `source`, `curl`/`wget` (for `@file` uploads), `Get-Content`, `Select-String`, `Copy-Item`, `type` (in `cmd /c`), and more.
 - Input redirects: `cmd < .env`, `while read ...; done < .env`.
 - Arguments like `@.env`, `--env-file=.env`, `file=@.env`, globs like `*.pem` that match a real protected file.
 - `git show HEAD:.env`, `git diff -- .env`.
-- Quoted paths inside inline code: `python -c "open('.env')"`, `node -e`, `ruby -e`, `perl -e`, `php -r`.
+- `find` running a reader: `find . -name .env -exec cat {} \;` (also `-execdir`, `-ok`, `-okdir`). With no `-name` / `-path` test, any protected file under the start folder counts.
+- File names fed to a reader through `xargs`: `ls .env* | xargs cat`, `find . -name .env -print0 | xargs -0 cat`.
+- Quoted paths inside inline code: `python -c "open('.env')"`, `node -e`, `ruby -e`, `perl -e`, `php -r`, and .NET calls in PowerShell like `[IO.File]::ReadAllText('.env')`.
 - Writing to a protected file (`> .env`) is blocked too.
 
 Listing or deleting (`ls .env`, `rm .env`) is not a read. Turn on `strict_reads` to block every command that names a protected file.
 
-## Severity · Severidad
+## Severity
 
 `deny` blocks. `ask` asks a person where the agent supports it (Claude Code, Cursor shell commands) and blocks with an explanation elsewhere.

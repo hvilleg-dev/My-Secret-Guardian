@@ -1,6 +1,6 @@
 name: "Support a new agent / Soportar un agente nuevo"
 description: "Add an adapter for another coding agent · Agrega un adaptador para otro agente"
-title: "[agente] "
+title: "[agent] "
 labels: ["new-adapter"]
 body:
   - type: input

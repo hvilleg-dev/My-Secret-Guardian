@@ -13,7 +13,7 @@ import { codexProfileSnippet, listTargets } from './targets/index.js';
 import type { Scope } from './targets/index.js';
 import { formatReport, verify } from './verify.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 const HELP = `SecretGuardian ${VERSION} · keeps AI coding agents away from secrets / el Guardián de Secretos para agentes de IA
 

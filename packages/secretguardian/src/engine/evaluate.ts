@@ -1,4 +1,6 @@
 import { homedir } from 'node:os';
+import { basename, resolve } from 'node:path';
+import picomatch from 'picomatch';
 import { parseCommand } from 'secretguardian-hooks-core';
 import type { Decision, HookEvent, ShellCommand, ShellLanguage } from 'secretguardian-hooks-core';
 import { activeRules } from '../packs/index.js';
@@ -6,7 +8,7 @@ import type { ActiveRule, RuleContext } from '../packs/index.js';
 import { gitSubcommand } from '../packs/helpers.js';
 import { protectedPatterns } from '../policy/policy.js';
 import type { CustomCommandRule, Policy, Severity } from '../policy/policy.js';
-import { FileMatcher } from './files.js';
+import { FileMatcher, listFiles } from './files.js';
 
 export interface Finding {
   /** Rule id, `files.deny` for protected files, or `custom` for policy rules. */
@@ -27,7 +29,7 @@ const READERS = new Set([
   'grep', 'egrep', 'fgrep', 'rg', 'ag', 'ack', 'sed', 'awk', 'gawk', 'mawk', 'cut', 'sort', 'uniq', 'paste', 'column', 'tr',
   'base64', 'base32', 'xxd', 'od', 'hexdump', 'strings', 'iconv', 'cp', 'scp', 'rsync', 'tar', 'zip', 'gzip', '7z',
   'openssl', 'jq', 'yq', 'diff', 'cmp', 'comm', 'source', '.', 'xargs', 'dos2unix', 'look', 'fold', 'fmt', 'pr', 'rev',
-  'curl', 'wget', 'nc', 'ncat', 'socat', 'gpg', 'age',
+  'curl', 'wget', 'nc', 'ncat', 'socat', 'gpg', 'age', 'dd', 'type',
   'get-content', 'select-string', 'copy-item', 'import-csv', 'format-hex', 'get-filehash', 'import-clixml',
 ]);
 
@@ -40,6 +42,19 @@ const INLINE_CODE = new Map<string, Set<string>>([
   ['node', new Set(['-e', '--eval', '-p', '--print'])], ['deno', new Set(['eval'])], ['bun', new Set(['-e', '--eval'])],
   ['ruby', new Set(['-e'])], ['perl', new Set(['-e', '-E'])], ['php', new Set(['-r'])],
 ]);
+
+/** `find` actions that run another program on each match. */
+const FIND_EXEC = new Set(['-exec', '-execdir', '-ok', '-okdir']);
+/** `find` tests that filter by name or path. */
+const FIND_NAME = new Set(['-name', '-iname', '-path', '-ipath', '-wholename', '-iwholename']);
+/** Commands that change the folder for the rest of a command line. */
+const CHANGE_DIR = new Set(['cd', 'pushd', 'chdir', 'set-location', 'push-location']);
+/** PowerShell and .NET calls that read a file without a cmdlet. */
+const DOTNET_READ = /\[(?:system\.)?io\.(?:file|streamreader)\]::|io\.streamreader|io\.filestream/i;
+/** Shells that run a script given with `-c`. */
+const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd']);
+/** Most folders a command line can `cd` into before we stop following them. */
+const MAX_CWDS = 4;
 
 const RECURSIVE_SEARCH = new Set(['grep', 'egrep', 'fgrep', 'rg', 'ag', 'ack', 'select-string']);
 
@@ -78,6 +93,52 @@ function matchCustom(rule: CustomCommandRule, cmd: ShellCommand): boolean {
     if (re.test(cmd.raw) || re.test([cmd.name, ...cmd.args].join(' '))) return true;
   }
   return false;
+}
+
+/** Quoted strings in a piece of code (`'.env'`, `".env"`), used to spot paths inside inline code. */
+function quotedStrings(code: string): string[] {
+  const out: string[] = [];
+  const quoted = /(["'`])([^"'`\n]{1,300})\1/g;
+  for (let m = quoted.exec(code); m; m = quoted.exec(code)) if (m[2]) out.push(m[2]);
+  return out;
+}
+
+interface FindParts {
+  /** Folders find starts from (`.` when none is given). */
+  starts: string[];
+  /** `-name` / `-path` filters; `path` is true for the path-based tests. */
+  names: { value: string; path: boolean }[];
+  /** Program run by `-exec`, `-execdir`, `-ok` or `-okdir`, lowercased basename. */
+  exec?: string;
+}
+
+/** Splits `find [-H|-L|-P] start... tests... -exec prog {} ;` into its parts. */
+function findParts(cmd: ShellCommand): FindParts {
+  const a = cmd.args;
+  let i = 0;
+  while (i < a.length && /^-(H|L|P|D|O\d*)$/.test(a[i] ?? '')) i += a[i] === '-D' ? 2 : 1;
+  const starts: string[] = [];
+  while (i < a.length && !/^[-(!]/.test(a[i] ?? '')) starts.push(a[i++] ?? '');
+  const names: FindParts['names'] = [];
+  let exec: string | undefined;
+  for (; i < a.length; i++) {
+    const x = a[i] ?? '';
+    const next = a[i + 1];
+    if (FIND_NAME.has(x) && next !== undefined) names.push({ value: next, path: !x.endsWith('name') });
+    else if (FIND_EXEC.has(x) && exec === undefined && next) exec = basename(next).toLowerCase();
+  }
+  return { starts: starts.length > 0 ? starts : ['.'], names, exec };
+}
+
+/** The folder a `cd`-like command moves to, `~` for a bare `cd`, undefined when we can't tell. */
+function cdTarget(cmd: ShellCommand): string | undefined {
+  const name = (cmd.canonical ?? cmd.name).toLowerCase();
+  if (!CHANGE_DIR.has(name)) return undefined;
+  const pathAt = cmd.args.findIndex((a) => /^-(path|literalpath)$/i.test(a));
+  if (pathAt >= 0) return cmd.args[pathAt + 1];
+  const pos = cmd.args.filter((a) => !a.startsWith('-'));
+  if (pos.length === 0) return name === 'cd' && cmd.args.length === 0 ? '~' : undefined;
+  return pos[0];
 }
 
 export class Evaluator {
@@ -144,17 +205,24 @@ export class Evaluator {
       }
       return out;
     }
+    // find . -name .env -exec cat {} \;
+    if (name === 'find') {
+      const { exec } = findParts(cmd);
+      if (exec && (READERS.has(exec) || INLINE_CODE.has(exec))) {
+        const hit = this.findHits(cmd, cwd);
+        if (hit) out.push(this.fileFinding(hit.file, hit.pattern, 'reading', cmd.raw));
+      }
+    }
     // python -c "print(open('.env').read())": check quoted paths inside inline code
     const inline = INLINE_CODE.get(name);
     if (inline) {
       const at = cmd.args.findIndex((a) => inline.has(a));
       const code = at >= 0 ? cmd.args[at + 1] : undefined;
       if (code) {
-        const quoted = /(["'`])([^"'`\n]{1,300})\1/g;
-        for (let m = quoted.exec(code); m; m = quoted.exec(code)) {
-          const hit = m[2] ? this.matcher.match(m[2], cwd) : undefined;
-          if (m[2] && hit) {
-            out.push(this.fileFinding(m[2], hit.pattern, 'reading', cmd.raw));
+        for (const q of quotedStrings(code)) {
+          const hit = this.matcher.match(q, cwd);
+          if (hit) {
+            out.push(this.fileFinding(q, hit.pattern, 'reading', cmd.raw));
             break;
           }
         }
@@ -189,23 +257,136 @@ export class Evaluator {
     return out;
   }
 
+  /**
+   * The first protected file a `find` command would hand to its `-exec` program or print
+   * into a pipe: a protected starting folder, a file that matches its `-name`/`-path`
+   * tests, or, with no tests, any protected file under the starting folder.
+   */
+  private findHits(cmd: ShellCommand, cwd: string): { file: string; pattern: string } | undefined {
+    const { starts, names } = findParts(cmd);
+    const opts = { dot: true, nocase: process.platform === 'win32' };
+    const tests = names.map((n) => ({ path: n.path, test: picomatch(n.value.replace(/^\.\//, ''), opts) }));
+    for (const start of starts) {
+      const direct = this.matcher.match(start, cwd);
+      if (direct) return { file: start, pattern: direct.pattern };
+      if (tests.length === 0) {
+        const hit = this.matcher.firstProtectedUnder(start, cwd);
+        if (hit) return { file: hit.file, pattern: hit.match.pattern };
+        continue;
+      }
+      const abs = this.matcher.resolvePath(start, cwd);
+      // `-name .env` names a protected file even when none exists on disk yet
+      for (const n of names) {
+        if (n.path || /[*?[]/.test(n.value)) continue;
+        const m = this.matcher.match(n.value, abs);
+        if (m) return { file: n.value, pattern: m.pattern };
+      }
+      for (const rel of listFiles(abs, 8, 5000)) {
+        const shown = `${start.replace(/\/$/, '')}/${rel}`;
+        const ok = tests.some((t) => (t.path ? t.test(shown) || t.test(rel) : t.test(basename(rel))));
+        if (!ok) continue;
+        const m = this.matcher.match(resolve(abs, rel), cwd);
+        if (m) return { file: rel, pattern: m.pattern };
+      }
+    }
+    return undefined;
+  }
+
+  /** A protected file that a command prints or lists by name (`ls .env*`, `echo .env`, `find -name .env`). */
+  private listedProtected(cmd: ShellCommand, cwd: string): { file: string; pattern: string } | undefined {
+    if (cmd.name === 'find') return this.findHits(cmd, cwd);
+    for (const arg of cmd.args) {
+      if (arg.startsWith('-') || /^[a-z][a-z0-9+.-]*:\/\//i.test(arg)) continue;
+      const m = this.matcher.match(arg, cwd) ?? (hasGlob(arg) ? this.matcher.globHits(arg, cwd) : undefined);
+      if (m) return { file: arg, pattern: m.pattern };
+    }
+    return undefined;
+  }
+
+  /** `ls .env* | xargs cat`: file names fed through a pipe into a reader run by xargs. */
+  private pipelineFindings(commands: ShellCommand[], cwds: string[]): Finding[] {
+    const out: Finding[] = [];
+    const byPipe = new Map<number, ShellCommand[]>();
+    for (const c of commands) {
+      if (c.pipeline === undefined) continue;
+      byPipe.set(c.pipeline, [...(byPipe.get(c.pipeline) ?? []), c]);
+    }
+    for (const list of byPipe.values()) {
+      const sorted = [...list].sort((a, b) => (a.pipelineIndex ?? 0) - (b.pipelineIndex ?? 0));
+      sorted.forEach((c, k) => {
+        const name = c.canonical ?? c.name;
+        if (k === 0 || !c.via.includes('xargs')) return;
+        // xargs sh -c 'cat "$1"': the reader sits one level deeper, inside the shell's script
+        const readsInside =
+          SHELLS.has(name) &&
+          commands.some((d) => d.via.length > c.via.length && c.via.every((v, i) => d.via[i] === v) && READERS.has(d.canonical ?? d.name));
+        if (!(READERS.has(name) || INLINE_CODE.has(name) || readsInside)) return;
+        for (const up of sorted.slice(0, k)) {
+          for (const dir of cwds) {
+            const hit = this.listedProtected(up, dir);
+            if (hit) {
+              out.push(this.fileFinding(hit.file, hit.pattern, 'reading', `${up.raw} | ${c.raw}`));
+              return;
+            }
+          }
+        }
+      });
+    }
+    return out;
+  }
+
+  /** `[IO.File]::ReadAllText(".env")` and other .NET reads in PowerShell code. */
+  private dotnetFindings(command: string, cwds: string[]): Finding[] {
+    if (!DOTNET_READ.test(command)) return [];
+    for (const q of quotedStrings(command)) {
+      for (const dir of cwds) {
+        const m = this.matcher.match(q, dir);
+        if (m) return [this.fileFinding(q, m.pattern, 'reading', command)];
+      }
+    }
+    return [];
+  }
+
+  /** Folders the rest of the command line may run in after `cmd` (it may be a `cd`). */
+  private nextCwds(cmd: ShellCommand, cwds: string[]): string[] {
+    const target = cdTarget(cmd);
+    if (target === undefined || target === '-' || (cmd.dynamic && !/^(\$HOME|\$\{HOME\}|\$env:(USERPROFILE|HOME))/i.test(target))) return cwds;
+    const next = [...new Set([...cwds, ...cwds.map((c) => this.matcher.resolvePath(target, c))])];
+    // keep the folder the command started in, plus the most recent ones
+    return next.length > MAX_CWDS ? [next[0] ?? cwds[0] ?? '', ...next.slice(-(MAX_CWDS - 1))] : next;
+  }
+
   /** Checks a command line against file protection, the built-in packs and custom rules. */
   async checkCommand(command: string, cwd: string, shell: ShellLanguage = 'bash'): Promise<Finding[]> {
     const result = await parseCommand(command, shell);
     const ctx: RuleContext = { cwd, home: this.home, result };
     const findings: Finding[] = [];
+    const seen = new Set<string>();
+    const add = (f: Finding) => {
+      const key = `${f.rule}\0${f.message}\0${f.command ?? ''}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        findings.push(f);
+      }
+    };
+    // `cd config && cat production.yml`: check each command from every folder it may run in
+    let cwds = [cwd];
+    const allCwds = new Set(cwds);
     for (const cmd of result.commands) {
-      findings.push(...this.commandFileFindings(cmd, cwd));
-      for (const rule of this.rules) {
-        if (rule.match?.(cmd, ctx)) {
-          findings.push({ rule: rule.id, severity: rule.severity, message: `SecretGuardian: ${rule.en} / ${rule.es} [${rule.id}]`, command: cmd.raw });
+      for (const dir of cwds) {
+        const dirCtx: RuleContext = dir === cwd ? ctx : { ...ctx, cwd: dir };
+        for (const f of this.commandFileFindings(cmd, dir)) add(f);
+        for (const rule of this.rules) {
+          if (rule.match?.(cmd, dirCtx)) {
+            add({ rule: rule.id, severity: rule.severity, message: `SecretGuardian: ${rule.en} / ${rule.es} [${rule.id}]`, command: cmd.raw });
+          }
         }
       }
       for (const [list, severity] of [[this.policy.commands.deny, 'deny'], [this.policy.commands.ask, 'ask']] as const) {
         for (const rule of list) {
           if (matchCustom(rule, cmd)) {
             const what = rule.prefix ?? rule.regex ?? '';
-            findings.push({
+            add({
               rule: 'custom',
               severity,
               message: `SecretGuardian: ${rule.reason ?? `"${what}" is not allowed by this project's policy / no está permitido por la política del proyecto`}`,
@@ -214,10 +395,14 @@ export class Evaluator {
           }
         }
       }
+      cwds = this.nextCwds(cmd, cwds);
+      for (const c of cwds) allCwds.add(c);
     }
+    for (const f of this.pipelineFindings(result.commands, [...allCwds])) add(f);
+    for (const f of this.dotnetFindings(command, [...allCwds])) add(f);
     for (const rule of this.rules) {
       if (rule.matchScript?.(ctx)) {
-        findings.push({ rule: rule.id, severity: rule.severity, message: `SecretGuardian: ${rule.en} / ${rule.es} [${rule.id}]`, command });
+        add({ rule: rule.id, severity: rule.severity, message: `SecretGuardian: ${rule.en} / ${rule.es} [${rule.id}]`, command });
       }
     }
     if (result.hasErrors && findings.length === 0 && this.policy.hook.on_parse_error !== 'allow') {

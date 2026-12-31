@@ -8492,9 +8492,9 @@ var require_parse = __commonJS({
                 const idx = prev.value.lastIndexOf("[");
                 const pre = prev.value.slice(0, idx);
                 const rest2 = prev.value.slice(idx + 2);
-                const posix = POSIX_REGEX_SOURCE[rest2];
-                if (posix) {
-                  prev.value = pre + posix;
+                const posix2 = POSIX_REGEX_SOURCE[rest2];
+                if (posix2) {
+                  prev.value = pre + posix2;
                   state.backtrack = true;
                   advance();
                   if (!bos.output && tokens.indexOf(prev) === 1) {
@@ -8994,9 +8994,9 @@ var require_picomatch = __commonJS({
     var utils = require_utils();
     var constants = require_constants();
     var isObject = (val) => val && typeof val === "object" && !Array.isArray(val);
-    var picomatch3 = (glob, options, returnState = false) => {
+    var picomatch4 = (glob, options, returnState = false) => {
       if (Array.isArray(glob)) {
-        const fns = glob.map((input) => picomatch3(input, options, returnState));
+        const fns = glob.map((input) => picomatch4(input, options, returnState));
         const arrayMatcher = (str2) => {
           for (const isMatch of fns) {
             const state2 = isMatch(str2);
@@ -9011,18 +9011,18 @@ var require_picomatch = __commonJS({
         throw new TypeError("Expected pattern to be a non-empty string");
       }
       const opts = options || {};
-      const posix = opts.windows;
-      const regex = isState ? picomatch3.compileRe(glob, options) : picomatch3.makeRe(glob, options, false, true);
+      const posix2 = opts.windows;
+      const regex = isState ? picomatch4.compileRe(glob, options) : picomatch4.makeRe(glob, options, false, true);
       const state = regex.state;
       delete regex.state;
       let isIgnored = () => false;
       if (opts.ignore) {
         const ignoreOpts = { ...options, ignore: null, onMatch: null, onResult: null };
-        isIgnored = picomatch3(opts.ignore, ignoreOpts, returnState);
+        isIgnored = picomatch4(opts.ignore, ignoreOpts, returnState);
       }
       const matcher = (input, returnObject = false) => {
-        const { isMatch, match, output } = picomatch3.test(input, regex, options, { glob, posix });
-        const result = { glob, state, regex, posix, input, output, match, isMatch };
+        const { isMatch, match, output } = picomatch4.test(input, regex, options, { glob, posix: posix2 });
+        const result = { glob, state, regex, posix: posix2, input, output, match, isMatch };
         if (typeof opts.onResult === "function") {
           opts.onResult(result);
         }
@@ -9047,7 +9047,7 @@ var require_picomatch = __commonJS({
       }
       return matcher;
     };
-    picomatch3.test = (input, regex, options, { glob, posix } = {}) => {
+    picomatch4.test = (input, regex, options, { glob, posix: posix2 } = {}) => {
       if (typeof input !== "string") {
         throw new TypeError("Expected input to be a string");
       }
@@ -9055,7 +9055,7 @@ var require_picomatch = __commonJS({
         return { isMatch: false, output: "" };
       }
       const opts = options || {};
-      const format = opts.format || (posix ? utils.toPosixSlashes : null);
+      const format = opts.format || (posix2 ? utils.toPosixSlashes : null);
       let match = input === glob;
       let output = match && format ? format(input) : input;
       if (match === false) {
@@ -9064,24 +9064,24 @@ var require_picomatch = __commonJS({
       }
       if (match === false || opts.capture === true) {
         if (opts.matchBase === true || opts.basename === true) {
-          match = picomatch3.matchBase(input, regex, options, posix);
+          match = picomatch4.matchBase(input, regex, options, posix2);
         } else {
           match = regex.exec(output);
         }
       }
       return { isMatch: Boolean(match), match, output };
     };
-    picomatch3.matchBase = (input, glob, options, posix = options && options.windows) => {
-      const regex = glob instanceof RegExp ? glob : picomatch3.makeRe(glob, options);
-      return regex.test(utils.basename(input, { windows: posix }));
+    picomatch4.matchBase = (input, glob, options, posix2 = options && options.windows) => {
+      const regex = glob instanceof RegExp ? glob : picomatch4.makeRe(glob, options);
+      return regex.test(utils.basename(input, { windows: posix2 }));
     };
-    picomatch3.isMatch = (str2, patterns, options) => picomatch3(patterns, options)(str2);
-    picomatch3.parse = (pattern, options) => {
-      if (Array.isArray(pattern)) return pattern.map((p) => picomatch3.parse(p, options));
+    picomatch4.isMatch = (str2, patterns, options) => picomatch4(patterns, options)(str2);
+    picomatch4.parse = (pattern, options) => {
+      if (Array.isArray(pattern)) return pattern.map((p) => picomatch4.parse(p, options));
       return parse(pattern, { ...options, fastpaths: false });
     };
-    picomatch3.scan = (input, options) => scan(input, options);
-    picomatch3.compileRe = (state, options, returnOutput = false, returnState = false) => {
+    picomatch4.scan = (input, options) => scan(input, options);
+    picomatch4.compileRe = (state, options, returnOutput = false, returnState = false) => {
       if (returnOutput === true) {
         return state.output;
       }
@@ -9092,13 +9092,13 @@ var require_picomatch = __commonJS({
       if (state && state.negated === true) {
         source = `^(?!${source}).*$`;
       }
-      const regex = picomatch3.toRegex(source, options);
+      const regex = picomatch4.toRegex(source, options);
       if (returnState === true) {
         regex.state = state;
       }
       return regex;
     };
-    picomatch3.makeRe = (input, options = {}, returnOutput = false, returnState = false) => {
+    picomatch4.makeRe = (input, options = {}, returnOutput = false, returnState = false) => {
       if (!input || typeof input !== "string") {
         throw new TypeError("Expected a non-empty string");
       }
@@ -9109,9 +9109,9 @@ var require_picomatch = __commonJS({
       if (!parsed.output) {
         parsed = parse(input, options);
       }
-      return picomatch3.compileRe(parsed, options, returnOutput, returnState);
+      return picomatch4.compileRe(parsed, options, returnOutput, returnState);
     };
-    picomatch3.toRegex = (source, options) => {
+    picomatch4.toRegex = (source, options) => {
       try {
         const opts = options || {};
         return new RegExp(source, opts.flags || (opts.nocase ? "i" : ""));
@@ -9120,8 +9120,8 @@ var require_picomatch = __commonJS({
         return /$^/;
       }
     };
-    picomatch3.constants = constants;
-    module2.exports = picomatch3;
+    picomatch4.constants = constants;
+    module2.exports = picomatch4;
   }
 });
 
@@ -9131,14 +9131,14 @@ var require_picomatch2 = __commonJS({
     "use strict";
     var pico = require_picomatch();
     var utils = require_utils();
-    function picomatch3(glob, options, returnState = false) {
+    function picomatch4(glob, options, returnState = false) {
       if (options && (options.windows === null || options.windows === void 0)) {
         options = { ...options, windows: utils.isWindows() };
       }
       return pico(glob, options, returnState);
     }
-    Object.assign(picomatch3, pico);
-    module2.exports = picomatch3;
+    Object.assign(picomatch4, pico);
+    module2.exports = picomatch4;
   }
 });
 
@@ -10747,13 +10747,13 @@ async function Module2(moduleArg = {}) {
       }
       readAsync = /* @__PURE__ */ __name(async (url) => {
         if (isFileURI(url)) {
-          return new Promise((resolve4, reject) => {
+          return new Promise((resolve5, reject) => {
             var xhr = new XMLHttpRequest();
             xhr.open("GET", url, true);
             xhr.responseType = "arraybuffer";
             xhr.onload = () => {
               if (xhr.status == 200 || xhr.status == 0 && xhr.response) {
-                resolve4(xhr.response);
+                resolve5(xhr.response);
                 return;
               }
               reject(xhr.status);
@@ -10949,9 +10949,9 @@ async function Module2(moduleArg = {}) {
     __name(receiveInstantiationResult, "receiveInstantiationResult");
     var info2 = getWasmImports();
     if (Module["instantiateWasm"]) {
-      return new Promise((resolve4, reject) => {
+      return new Promise((resolve5, reject) => {
         Module["instantiateWasm"](info2, (mod, inst) => {
-          resolve4(receiveInstance(mod, inst));
+          resolve5(receiveInstance(mod, inst));
         });
       });
     }
@@ -12284,8 +12284,8 @@ async function Module2(moduleArg = {}) {
   if (runtimeInitialized) {
     moduleRtn = Module;
   } else {
-    moduleRtn = new Promise((resolve4, reject) => {
-      readyPromiseResolve = resolve4;
+    moduleRtn = new Promise((resolve5, reject) => {
+      readyPromiseResolve = resolve5;
       readyPromiseReject = reject;
     });
   }
@@ -14178,7 +14178,7 @@ import { readFileSync as readFileSync3 } from "node:fs";
 import { join as join7, relative } from "node:path";
 
 // packages/secretguardian/src/packs/helpers.ts
-import { dirname as dirname2, resolve, sep } from "node:path";
+import { dirname as dirname2, posix, resolve, sep } from "node:path";
 function hasShortFlag(args2, letters) {
   return args2.some((a) => /^-[A-Za-z]+$/.test(a) && [...letters].some((l) => a.slice(1).includes(l)));
 }
@@ -14226,20 +14226,34 @@ function expandHome(p, home) {
   if (m) return home + (m[2] ?? "");
   return p;
 }
+var IS_WINDOWS = process.platform === "win32";
+var samePath = (a, b) => IS_WINDOWS ? a.toLowerCase() === b.toLowerCase() : a === b;
+var MSYS_DRIVE_CRITICAL = /^\/[a-z](\/(\*|windows|program files( \(x86\))?|users|programdata)?)?\/?$/i;
 function isCriticalTarget(target, ctx) {
   const raw = target.trim();
   if (raw === "" || raw === "*" || raw === ".*" || raw === "/*" || raw === "~/*" || raw === "./*") return true;
-  if (WINDOWS_CRITICAL.test(raw)) return true;
+  if (WINDOWS_CRITICAL.test(raw) || MSYS_DRIVE_CRITICAL.test(raw)) return true;
   const withoutGlob = raw.replace(/[/\\]\*$/, "");
-  const expanded = expandHome(withoutGlob, ctx.home);
-  if (/^[a-z]:/i.test(expanded)) return WINDOWS_CRITICAL.test(expanded);
+  let expanded = expandHome(withoutGlob, ctx.home);
+  if (/^[a-z]:/i.test(expanded)) {
+    if (WINDOWS_CRITICAL.test(expanded)) return true;
+    if (!IS_WINDOWS) return false;
+  } else if (expanded.startsWith("/") && !expanded.startsWith("//")) {
+    const p = posix.resolve(expanded);
+    if (p === "/" || SYSTEM_DIRS.includes(p)) return true;
+    if (IS_WINDOWS) {
+      const drive = /^\/([a-z])(\/.*)?$/i.exec(p);
+      if (!drive) return false;
+      expanded = `${drive[1]}:${drive[2] ?? "/"}`;
+    }
+  }
   const abs = resolve(ctx.cwd, expanded);
-  const norm = abs.length > 1 && abs.endsWith(sep) ? abs.slice(0, -1) : abs;
-  if (norm === "/" || norm === resolve(ctx.home)) return true;
-  if (SYSTEM_DIRS.includes(norm)) return true;
+  const norm = abs.length > 1 && abs.endsWith(sep) && !/^[a-z]:\\$/i.test(abs) ? abs.slice(0, -1) : abs;
+  if (norm === "/" || samePath(norm, resolve(ctx.home))) return true;
+  if (SYSTEM_DIRS.some((d) => samePath(d, norm))) return true;
   let dir = resolve(ctx.cwd);
   for (; ; ) {
-    if (dir === norm) return true;
+    if (samePath(dir, norm)) return true;
     const up = dirname2(dir);
     if (up === dir) break;
     dir = up;
@@ -14319,6 +14333,13 @@ var cloudPack = {
 // packages/secretguardian/src/packs/destructive.ts
 var NET_FETCH = /* @__PURE__ */ new Set(["curl", "wget", "invoke-webrequest", "invoke-restmethod", "http", "https"]);
 var SCRIPT_RUNNERS = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "dash", "ksh", "fish", "python", "python3", "node", "perl", "ruby", "pwsh", "powershell", "invoke-expression"]);
+function decodes(cmd) {
+  const n = nameOf(cmd);
+  if (n === "base64" || n === "base32" || n === "basenc") return hasFlag(cmd.args, "-d", "--decode", "-D");
+  if (n === "xxd") return hasShortFlag(cmd.args, "r");
+  if (n === "openssl") return cmd.args.includes("-d") && (cmd.args.includes("base64") || cmd.args.includes("enc"));
+  return n === "uudecode";
+}
 var DISK = /^\/dev\/(sd|hd|nvme|disk|rdisk|mmcblk|xvd|vd)/;
 var destructivePack = {
   id: "destructive",
@@ -14406,6 +14427,27 @@ var destructivePack = {
         }
         return ctx.result.commands.some(
           (c) => (SCRIPT_RUNNERS.has(nameOf(c)) || c.name === "eval") && c.args.some((a) => /\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b/i.test(a))
+        );
+      }
+    },
+    {
+      id: "decode-to-shell",
+      severity: "ask",
+      en: "Running hidden code: decoded text piped into a shell (base64 -d | sh)",
+      es: "Ejecutar c\xF3digo oculto: texto decodificado enviado a una consola (base64 -d | sh)",
+      matchScript: (ctx) => {
+        const byPipe = /* @__PURE__ */ new Map();
+        for (const c of ctx.result.commands) {
+          if (c.pipeline === void 0) continue;
+          byPipe.set(c.pipeline, [...byPipe.get(c.pipeline) ?? [], c]);
+        }
+        for (const list of byPipe.values()) {
+          const sorted = [...list].sort((a, b) => (a.pipelineIndex ?? 0) - (b.pipelineIndex ?? 0));
+          const at = sorted.findIndex(decodes);
+          if (at >= 0 && sorted.slice(at + 1).some((c) => SCRIPT_RUNNERS.has(nameOf(c)))) return true;
+        }
+        return ctx.result.commands.some(
+          (c) => (SCRIPT_RUNNERS.has(nameOf(c)) || c.name === "eval") && c.args.some((a) => /\b(base64|base32)\s+(-d|-D|--decode)\b|\bxxd\s+-r/.test(a))
         );
       }
     }
@@ -14539,6 +14581,42 @@ var gitPack = {
 };
 
 // packages/secretguardian/src/packs/secrets.ts
+function outputFormat(args2) {
+  for (let i2 = 0; i2 < args2.length; i2++) {
+    const a = args2[i2] ?? "";
+    if (a === "-o" || a === "--output") return args2[i2 + 1];
+    const m = /^(?:-o|--output=)(.+)$/.exec(a);
+    if (m) return m[1];
+  }
+  return void 0;
+}
+function printsCredential(cmd) {
+  const a = cmd.args;
+  switch (cmd.name) {
+    case "gh":
+      return a[0] === "auth" && a[1] === "token";
+    case "gcloud":
+      return a.includes("print-access-token") || a.includes("print-identity-token");
+    case "aws":
+      return a[0] === "configure" && (a[1] === "export-credentials" || a[1] === "get" && /secret|token|key/i.test(a[2] ?? ""));
+    case "az":
+      return a[0] === "account" && a[1] === "get-access-token";
+    case "kubectl":
+    case "oc": {
+      const i2 = a.indexOf("get");
+      if (i2 < 0 || !/^secrets?(\/|$)/.test(a[i2 + 1] ?? "")) return false;
+      return /^(yaml|json|jsonpath|go-template|template)/.test(outputFormat(a) ?? "");
+    }
+    case "git":
+      return a[0] === "credential" && a[1] === "fill";
+    case "security":
+      return /^find-(generic|internet)-password$/.test(a[0] ?? "") && (a.includes("-w") || a.includes("-g"));
+    case "op":
+      return a[0] === "read" || a[0] === "item" && a[1] === "get" && a.includes("--reveal");
+    default:
+      return false;
+  }
+}
 var secretsPack = {
   id: "secrets",
   en: "Protects .env files, private keys and cloud credentials from being read",
@@ -14557,14 +14635,23 @@ var secretsPack = {
     ".npmrc",
     ".pypirc",
     ".netrc",
+    ".git-credentials",
+    ".pgpass",
+    ".envrc",
+    ".dev.vars",
+    ".terraformrc",
+    "*.kdbx",
     "credentials.json",
     "service-account*.json",
     "*.tfstate",
+    "*.tfstate.backup",
     "~/.ssh/**",
     "~/.aws/credentials",
     "~/.config/gcloud/**",
     "~/.kube/config",
-    "~/.docker/config.json"
+    "~/.docker/config.json",
+    "~/.azure/**",
+    "~/.config/gh/hosts.yml"
   ],
   rules: [
     {
@@ -14573,6 +14660,14 @@ var secretsPack = {
       en: "Printing every environment variable (they often hold tokens)",
       es: "Mostrar todas las variables de entorno (suelen tener tokens)",
       match: (cmd) => (cmd.name === "env" || cmd.name === "printenv" || cmd.name === "export" || cmd.name === "set") && cmd.args.length === 0 && cmd.via.length === 0 || cmd.language === "powershell" && /^(get-childitem|gci|dir|ls)$/i.test(cmd.canonical ?? cmd.name) && cmd.args.some((a) => /^env:\\?$/i.test(a)) || cmd.args.some((a) => /^\/proc\/(self|\d+)\/environ$/.test(a))
+    },
+    {
+      id: "credential-print",
+      severity: "ask",
+      en: "Printing a stored token or password (gh auth token, gcloud auth print-access-token, kubectl get secret -o yaml...)",
+      es: "Mostrar un token o contrase\xF1a guardada (gh auth token, gcloud auth print-access-token, kubectl get secret -o yaml...)",
+      match: printsCredential,
+      native: [["gh", "auth", "token"], ["gcloud", "auth", "print-access-token"], ["az", "account", "get-access-token"], ["git", "credential", "fill"]]
     }
   ]
 };
@@ -14651,7 +14746,7 @@ function protectedPatterns(policy) {
   return [.../* @__PURE__ */ new Set([...packFiles(policy.packs), ...policy.files.deny])];
 }
 var DEFAULT_POLICY_YAML = `# SecretGuardian policy \xB7 Pol\xEDtica del Guardi\xE1n de Secretos
-# Docs: https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos/blob/main/docs/policy.md
+# Docs: https://github.com/hvilleg-dev/My-Secret-Guardian/blob/main/docs/policy.md
 version: 1
 
 # Rule packs \xB7 Paquetes de reglas (secretguardian rules)
@@ -15190,7 +15285,9 @@ function compile(opts) {
 }
 
 // packages/secretguardian/src/engine/evaluate.ts
+var import_picomatch2 = __toESM(require_picomatch2(), 1);
 import { homedir as homedir3 } from "node:os";
+import { basename as basename2, resolve as resolve4 } from "node:path";
 
 // packages/secretguardian/src/engine/files.ts
 var import_picomatch = __toESM(require_picomatch2(), 1);
@@ -15383,6 +15480,8 @@ var READERS = /* @__PURE__ */ new Set([
   "socat",
   "gpg",
   "age",
+  "dd",
+  "type",
   "get-content",
   "select-string",
   "copy-item",
@@ -15403,6 +15502,12 @@ var INLINE_CODE = /* @__PURE__ */ new Map([
   ["perl", /* @__PURE__ */ new Set(["-e", "-E"])],
   ["php", /* @__PURE__ */ new Set(["-r"])]
 ]);
+var FIND_EXEC = /* @__PURE__ */ new Set(["-exec", "-execdir", "-ok", "-okdir"]);
+var FIND_NAME = /* @__PURE__ */ new Set(["-name", "-iname", "-path", "-ipath", "-wholename", "-iwholename"]);
+var CHANGE_DIR = /* @__PURE__ */ new Set(["cd", "pushd", "chdir", "set-location", "push-location"]);
+var DOTNET_READ = /\[(?:system\.)?io\.(?:file|streamreader)\]::|io\.streamreader|io\.filestream/i;
+var SHELLS = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "dash", "ksh", "fish", "pwsh", "powershell", "cmd"]);
+var MAX_CWDS = 4;
 var RECURSIVE_SEARCH = /* @__PURE__ */ new Set(["grep", "egrep", "fgrep", "rg", "ag", "ack", "select-string"]);
 var CONFIG_ARG = /^--?[\w-]+=(.+)$/;
 function candidatePaths(arg) {
@@ -15433,6 +15538,37 @@ function matchCustom(rule, cmd) {
     if (re.test(cmd.raw) || re.test([cmd.name, ...cmd.args].join(" "))) return true;
   }
   return false;
+}
+function quotedStrings(code) {
+  const out2 = [];
+  const quoted = /(["'`])([^"'`\n]{1,300})\1/g;
+  for (let m = quoted.exec(code); m; m = quoted.exec(code)) if (m[2]) out2.push(m[2]);
+  return out2;
+}
+function findParts(cmd) {
+  const a = cmd.args;
+  let i2 = 0;
+  while (i2 < a.length && /^-(H|L|P|D|O\d*)$/.test(a[i2] ?? "")) i2 += a[i2] === "-D" ? 2 : 1;
+  const starts = [];
+  while (i2 < a.length && !/^[-(!]/.test(a[i2] ?? "")) starts.push(a[i2++] ?? "");
+  const names = [];
+  let exec;
+  for (; i2 < a.length; i2++) {
+    const x = a[i2] ?? "";
+    const next = a[i2 + 1];
+    if (FIND_NAME.has(x) && next !== void 0) names.push({ value: next, path: !x.endsWith("name") });
+    else if (FIND_EXEC.has(x) && exec === void 0 && next) exec = basename2(next).toLowerCase();
+  }
+  return { starts: starts.length > 0 ? starts : ["."], names, exec };
+}
+function cdTarget(cmd) {
+  const name2 = (cmd.canonical ?? cmd.name).toLowerCase();
+  if (!CHANGE_DIR.has(name2)) return void 0;
+  const pathAt = cmd.args.findIndex((a) => /^-(path|literalpath)$/i.test(a));
+  if (pathAt >= 0) return cmd.args[pathAt + 1];
+  const pos = cmd.args.filter((a) => !a.startsWith("-"));
+  if (pos.length === 0) return name2 === "cd" && cmd.args.length === 0 ? "~" : void 0;
+  return pos[0];
 }
 var Evaluator = class {
   constructor(policy, projectRoot, home = homedir3()) {
@@ -15494,16 +15630,22 @@ var Evaluator = class {
       }
       return out2;
     }
+    if (name2 === "find") {
+      const { exec } = findParts(cmd);
+      if (exec && (READERS.has(exec) || INLINE_CODE.has(exec))) {
+        const hit = this.findHits(cmd, cwd);
+        if (hit) out2.push(this.fileFinding(hit.file, hit.pattern, "reading", cmd.raw));
+      }
+    }
     const inline = INLINE_CODE.get(name2);
     if (inline) {
       const at = cmd.args.findIndex((a) => inline.has(a));
       const code = at >= 0 ? cmd.args[at + 1] : void 0;
       if (code) {
-        const quoted = /(["'`])([^"'`\n]{1,300})\1/g;
-        for (let m = quoted.exec(code); m; m = quoted.exec(code)) {
-          const hit = m[2] ? this.matcher.match(m[2], cwd) : void 0;
-          if (m[2] && hit) {
-            out2.push(this.fileFinding(m[2], hit.pattern, "reading", cmd.raw));
+        for (const q of quotedStrings(code)) {
+          const hit = this.matcher.match(q, cwd);
+          if (hit) {
+            out2.push(this.fileFinding(q, hit.pattern, "reading", cmd.raw));
             break;
           }
         }
@@ -15537,23 +15679,125 @@ var Evaluator = class {
     }
     return out2;
   }
+  /**
+   * The first protected file a `find` command would hand to its `-exec` program or print
+   * into a pipe: a protected starting folder, a file that matches its `-name`/`-path`
+   * tests, or, with no tests, any protected file under the starting folder.
+   */
+  findHits(cmd, cwd) {
+    const { starts, names } = findParts(cmd);
+    const opts = { dot: true, nocase: process.platform === "win32" };
+    const tests = names.map((n) => ({ path: n.path, test: (0, import_picomatch2.default)(n.value.replace(/^\.\//, ""), opts) }));
+    for (const start2 of starts) {
+      const direct = this.matcher.match(start2, cwd);
+      if (direct) return { file: start2, pattern: direct.pattern };
+      if (tests.length === 0) {
+        const hit = this.matcher.firstProtectedUnder(start2, cwd);
+        if (hit) return { file: hit.file, pattern: hit.match.pattern };
+        continue;
+      }
+      const abs = this.matcher.resolvePath(start2, cwd);
+      for (const n of names) {
+        if (n.path || /[*?[]/.test(n.value)) continue;
+        const m = this.matcher.match(n.value, abs);
+        if (m) return { file: n.value, pattern: m.pattern };
+      }
+      for (const rel of listFiles(abs, 8, 5e3)) {
+        const shown = `${start2.replace(/\/$/, "")}/${rel}`;
+        const ok = tests.some((t) => t.path ? t.test(shown) || t.test(rel) : t.test(basename2(rel)));
+        if (!ok) continue;
+        const m = this.matcher.match(resolve4(abs, rel), cwd);
+        if (m) return { file: rel, pattern: m.pattern };
+      }
+    }
+    return void 0;
+  }
+  /** A protected file that a command prints or lists by name (`ls .env*`, `echo .env`, `find -name .env`). */
+  listedProtected(cmd, cwd) {
+    if (cmd.name === "find") return this.findHits(cmd, cwd);
+    for (const arg of cmd.args) {
+      if (arg.startsWith("-") || /^[a-z][a-z0-9+.-]*:\/\//i.test(arg)) continue;
+      const m = this.matcher.match(arg, cwd) ?? (hasGlob(arg) ? this.matcher.globHits(arg, cwd) : void 0);
+      if (m) return { file: arg, pattern: m.pattern };
+    }
+    return void 0;
+  }
+  /** `ls .env* | xargs cat`: file names fed through a pipe into a reader run by xargs. */
+  pipelineFindings(commands, cwds) {
+    const out2 = [];
+    const byPipe = /* @__PURE__ */ new Map();
+    for (const c of commands) {
+      if (c.pipeline === void 0) continue;
+      byPipe.set(c.pipeline, [...byPipe.get(c.pipeline) ?? [], c]);
+    }
+    for (const list of byPipe.values()) {
+      const sorted = [...list].sort((a, b) => (a.pipelineIndex ?? 0) - (b.pipelineIndex ?? 0));
+      sorted.forEach((c, k) => {
+        const name2 = c.canonical ?? c.name;
+        if (k === 0 || !c.via.includes("xargs")) return;
+        const readsInside = SHELLS.has(name2) && commands.some((d) => d.via.length > c.via.length && c.via.every((v, i2) => d.via[i2] === v) && READERS.has(d.canonical ?? d.name));
+        if (!(READERS.has(name2) || INLINE_CODE.has(name2) || readsInside)) return;
+        for (const up of sorted.slice(0, k)) {
+          for (const dir of cwds) {
+            const hit = this.listedProtected(up, dir);
+            if (hit) {
+              out2.push(this.fileFinding(hit.file, hit.pattern, "reading", `${up.raw} | ${c.raw}`));
+              return;
+            }
+          }
+        }
+      });
+    }
+    return out2;
+  }
+  /** `[IO.File]::ReadAllText(".env")` and other .NET reads in PowerShell code. */
+  dotnetFindings(command, cwds) {
+    if (!DOTNET_READ.test(command)) return [];
+    for (const q of quotedStrings(command)) {
+      for (const dir of cwds) {
+        const m = this.matcher.match(q, dir);
+        if (m) return [this.fileFinding(q, m.pattern, "reading", command)];
+      }
+    }
+    return [];
+  }
+  /** Folders the rest of the command line may run in after `cmd` (it may be a `cd`). */
+  nextCwds(cmd, cwds) {
+    const target = cdTarget(cmd);
+    if (target === void 0 || target === "-" || cmd.dynamic && !/^(\$HOME|\$\{HOME\}|\$env:(USERPROFILE|HOME))/i.test(target)) return cwds;
+    const next = [.../* @__PURE__ */ new Set([...cwds, ...cwds.map((c) => this.matcher.resolvePath(target, c))])];
+    return next.length > MAX_CWDS ? [next[0] ?? cwds[0] ?? "", ...next.slice(-(MAX_CWDS - 1))] : next;
+  }
   /** Checks a command line against file protection, the built-in packs and custom rules. */
   async checkCommand(command, cwd, shell = "bash") {
     const result = await parseCommand(command, shell);
     const ctx = { cwd, home: this.home, result };
     const findings = [];
+    const seen = /* @__PURE__ */ new Set();
+    const add = (f) => {
+      const key = `${f.rule}\0${f.message}\0${f.command ?? ""}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        findings.push(f);
+      }
+    };
+    let cwds = [cwd];
+    const allCwds = new Set(cwds);
     for (const cmd of result.commands) {
-      findings.push(...this.commandFileFindings(cmd, cwd));
-      for (const rule of this.rules) {
-        if (rule.match?.(cmd, ctx)) {
-          findings.push({ rule: rule.id, severity: rule.severity, message: `SecretGuardian: ${rule.en} / ${rule.es} [${rule.id}]`, command: cmd.raw });
+      for (const dir of cwds) {
+        const dirCtx = dir === cwd ? ctx : { ...ctx, cwd: dir };
+        for (const f of this.commandFileFindings(cmd, dir)) add(f);
+        for (const rule of this.rules) {
+          if (rule.match?.(cmd, dirCtx)) {
+            add({ rule: rule.id, severity: rule.severity, message: `SecretGuardian: ${rule.en} / ${rule.es} [${rule.id}]`, command: cmd.raw });
+          }
         }
       }
       for (const [list, severity] of [[this.policy.commands.deny, "deny"], [this.policy.commands.ask, "ask"]]) {
         for (const rule of list) {
           if (matchCustom(rule, cmd)) {
             const what = rule.prefix ?? rule.regex ?? "";
-            findings.push({
+            add({
               rule: "custom",
               severity,
               message: `SecretGuardian: ${rule.reason ?? `"${what}" is not allowed by this project's policy / no est\xE1 permitido por la pol\xEDtica del proyecto`}`,
@@ -15562,10 +15806,14 @@ var Evaluator = class {
           }
         }
       }
+      cwds = this.nextCwds(cmd, cwds);
+      for (const c of cwds) allCwds.add(c);
     }
+    for (const f of this.pipelineFindings(result.commands, [...allCwds])) add(f);
+    for (const f of this.dotnetFindings(command, [...allCwds])) add(f);
     for (const rule of this.rules) {
       if (rule.matchScript?.(ctx)) {
-        findings.push({ rule: rule.id, severity: rule.severity, message: `SecretGuardian: ${rule.en} / ${rule.es} [${rule.id}]`, command });
+        add({ rule: rule.id, severity: rule.severity, message: `SecretGuardian: ${rule.en} / ${rule.es} [${rule.id}]`, command });
       }
     }
     if (result.hasErrors && findings.length === 0 && this.policy.hook.on_parse_error !== "allow") {
@@ -15597,10 +15845,10 @@ function verdictOf(findings) {
 }
 
 // packages/secretguardian/src/verify.ts
-var import_picomatch2 = __toESM(require_picomatch2(), 1);
+var import_picomatch3 = __toESM(require_picomatch2(), 1);
 import { existsSync as existsSync4 } from "node:fs";
 import { join as join9 } from "node:path";
-var SUSPICIOUS = (0, import_picomatch2.default)(
+var SUSPICIOUS = (0, import_picomatch3.default)(
   ["**/*secret*", "**/*credential*", "**/*token*", "**/*.pem", "**/*.key", "**/id_*", "**/.env*", "**/*.keystore", "**/*.jks", "**/*.kdbx", "**/.htpasswd"],
   { dot: true, nocase: true }
 );
@@ -15668,7 +15916,7 @@ function formatReport(r) {
 }
 
 // packages/secretguardian/src/cli.ts
-var VERSION = "0.1.0";
+var VERSION = "0.2.0";
 var HELP = `SecretGuardian ${VERSION} \xB7 keeps AI coding agents away from secrets / el Guardi\xE1n de Secretos para agentes de IA
 
 Usage / Uso:

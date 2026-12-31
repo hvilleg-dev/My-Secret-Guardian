@@ -1,9 +1,16 @@
-# SecretGuardian · el Guardián de Secretos
+# secretguardian
 
-One policy that keeps AI coding agents (Claude Code, Codex, Cursor, Gemini CLI) away from secrets and destructive commands. Una política que mantiene a los agentes de IA lejos de tus secretos y de comandos destructivos.
+Keep AI coding agents (Claude Code, OpenAI Codex, Cursor, Gemini CLI) from reading your secrets, like `.env` files and SSH keys, and from running destructive commands. One policy file, every agent.
 
 ```bash
-npm install -g secretguardian && secretguardian init && secretguardian compile
+npm install -g secretguardian
+secretguardian init && secretguardian compile && secretguardian verify
 ```
 
-Docs: https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos
+- Native rules in each agent's own format, plus a hook that parses every shell command (bash and PowerShell) with tree-sitter before it runs.
+- Blocks `cat .env`, `python -c "open('.env')"`, `find -exec cat`, `xargs cat`, `rm -rf ~`, force pushes and more. Asks first for `curl | sh` and printing tokens.
+- No telemetry, no network calls.
+
+Docs: [English](https://github.com/hvilleg-dev/My-Secret-Guardian#readme) · [Español](https://github.com/hvilleg-dev/My-Secret-Guardian/blob/main/README.es.md)
+
+MIT

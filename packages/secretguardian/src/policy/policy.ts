@@ -72,7 +72,7 @@ export function protectedPatterns(policy: Policy): string[] {
 
 /** Text written by `secretguardian init`. Comments are bilingual on purpose. */
 export const DEFAULT_POLICY_YAML = `# SecretGuardian policy · Política del Guardián de Secretos
-# Docs: https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos/blob/main/docs/policy.md
+# Docs: https://github.com/hvilleg-dev/My-Secret-Guardian/blob/main/docs/policy.md
 version: 1
 
 # Rule packs · Paquetes de reglas (secretguardian rules)
