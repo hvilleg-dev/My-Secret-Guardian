@@ -8,6 +8,10 @@ All notable changes are listed here. This project follows [Semantic Versioning](
 
 The `secretguardian` CLI and the Claude Code plugin move to 0.2.0. `secretguardian-hooks-core` is unchanged and stays at 0.1.0.
 
+### Fixed
+
+- On Windows, `rm -rf /`, `rm -rf ~`, `rm -rf "$HOME"`, `chmod -R 777 /` and other recursive deletes of system, home or project folders were allowed, because POSIX paths (used by Git Bash, the shell agents run on Windows) were compared with Windows paths. They are blocked on every OS now, including Git Bash drive paths like `/c/Users`.
+
 ### Blocks more ways to read a protected file
 
 - `find ... -exec cat {} \;` (also `-execdir`, `-ok`, `-okdir`), using the `-name` / `-path` tests, or every file under the start folder when there are none.
