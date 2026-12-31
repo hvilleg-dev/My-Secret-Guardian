@@ -1,0 +1,4 @@
+# Keep LF everywhere so the committed plugin bundle matches a fresh build on every OS
+* text=auto eol=lf
+*.wasm binary
+*.png binary

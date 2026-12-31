@@ -1,8 +1,8 @@
-# Architecture · Arquitectura
+# Architecture
+
+**English** · [Español](ARCHITECTURE.es.md)
 
 SecretGuardian is a small core with three kinds of plug-in modules. You can add an agent or a rule pack without touching the core.
-
-El Guardián de Secretos es un núcleo pequeño con tres tipos de módulos. Puedes agregar un agente o un paquete de reglas sin tocar el núcleo.
 
 ```
 packages/
@@ -44,8 +44,6 @@ templates/                      used by `npm run new:pack` and `npm run new:adap
 
 Targets merge into existing files. They never remove the person's own settings: the lock file records what SecretGuardian added, so the next compile can replace exactly that.
 
-Los targets combinan con los archivos existentes. Nunca quitan la configuración de la persona: el archivo lock registra lo que agregó el Guardián, para reemplazar solo eso en la siguiente compilación.
-
 ## Flow 2: the hook, on every tool call
 
 ```
@@ -72,6 +70,20 @@ agent ◀─stdout/exit code── HookAdapter.format() ◀── Decision (allo
 - Unquotes words and marks anything with `$VAR` or `$(...)` as `dynamic`.
 - For PowerShell, maps aliases (`gc`, `rm`, `iex`...) to cmdlets in `canonical`. When the grammar reports an error, a quote-aware splitter takes over so nothing is skipped.
 
+## The evaluator
+
+`Evaluator.checkCommand()` walks the parsed commands in order:
+
+- **Folders:** a `cd`, `pushd` or `Set-Location` adds the new folder to the list the next commands are checked from. The starting folder stays on the list, so a `cd` inside a subshell can't hide a read.
+- **Files:** each reader (`cat`, `grep`, `cp`, `Get-Content`...), input redirect, `@file` argument, `git show HEAD:file`, quoted path in inline code (`python -c`, `node -e`) and `find -exec <reader>` is checked against the protected patterns.
+- **Rules:** every active rule from the packs runs on each command, from each folder.
+- **Pipelines:** file names listed upstream (`ls .env*`, `find -name .env`, `echo .env`) and read downstream by `xargs` count as reads. Pack rules with `matchScript` see the whole line, for patterns like `curl | sh` and `base64 -d | sh`.
+- **PowerShell .NET calls** like `[IO.File]::ReadAllText(".env")` are checked by their quoted paths.
+
+The worst result wins: `deny` over `ask` over `allow`.
+
+## Licenses
+
 No GPL code: tree-sitter, tree-sitter-bash and tree-sitter-powershell are MIT, loaded as WebAssembly (no native build).
 
 ## Extension points
@@ -88,6 +100,10 @@ Interfaces are in `packages/hooks-core/src/adapters/types.ts`, `packages/secretg
 ## Fixtures per agent version
 
 Agents change their hook format every few months. Each adapter has `packages/hooks-core/test/fixtures/<agent>/<version>/*.json` with a payload, what must be read from it and the exact reply that blocks it. When a format changes, add a new version folder instead of editing the old one, so both keep passing. The SecretGuardian hook test runs every fixture end to end.
+
+## Reusing the hooks core
+
+`packages/hooks-core` has no SecretGuardian-specific code, so other tools can use it to read agent hooks and parse shell commands: for example a per-turn undo for agents, or a guard for packages that agents install. It is packaged on its own as `secretguardian-hooks-core`.
 
 ## Design rules
 

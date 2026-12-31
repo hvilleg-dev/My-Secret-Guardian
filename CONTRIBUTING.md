@@ -1,8 +1,10 @@
-# Contributing · Contribuir
+# Contributing
 
-Thanks for helping! Gracias por ayudar. Issues and PRs in English or Spanish are welcome. / Puedes escribir en inglés o en español.
+**English** · [Español](CONTRIBUTING.es.md)
 
-## Setup · Preparar
+Thanks for helping! Issues and PRs in English or Spanish are welcome. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Setup
 
 ```bash
 git clone https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos
@@ -17,7 +19,7 @@ Try a command against the default policy: `node packages/secretguardian/dist/cli
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md) first; it is short.
 
-## Add a rule pack · Agregar un paquete de reglas
+## Add a rule pack
 
 ```bash
 npm run new:pack -- kubernetes "Kubernetes"
@@ -30,9 +32,9 @@ This creates `packages/secretguardian/src/packs/kubernetes.ts`, a test file, and
 3. In the test, add the commands that must be blocked **and** similar commands that must keep working. False positives are the most common complaint, so the second list matters as much.
 4. Run `npm test` and add a line to `CHANGELOG.md` under "Unreleased".
 
-Para agregar una regla a un paquete que ya existe, edita su archivo en `packs/` y agrega casos en `test/rules.test.ts`.
+To add a rule to a pack that already exists, edit its file in `packs/` and add cases to `test/rules.test.ts`.
 
-## Add an agent adapter · Agregar un adaptador de agente
+## Add an agent adapter
 
 ```bash
 npm run new:adapter -- windsurf "Windsurf"
@@ -52,16 +54,17 @@ Rules for adapters:
 - Merge into config files with the helpers in `targets/shared.ts`; never drop the person's own settings.
 - When a format changes later, add `fixtures/<agent>/<new-version>/` and keep the old folder.
 
-## Report a false positive · Reportar un falso positivo
+## Report a false positive
 
-Use the "Falso positivo" issue template. Include the exact command and the rule id from the message. Remove real secrets first.
+Use the "False positive" issue template. Include the exact command and the rule id from the message. Remove real secrets first.
 
-## Style · Estilo
+## Style
 
 - TypeScript, strict mode, no new runtime dependencies without a reason in the PR. No GPL, AGPL, LGPL or SSPL dependencies (CI checks this).
 - Messages people see have English and Spanish.
+- Docs: write the English file first, then update its Spanish version (`*.es.md`) in the same PR.
 - Never commit real secrets. Fixtures use fake values that say so.
 
 ## Releases
 
-SemVer. Maintainers publish to npm; see [docs/RELEASING.md](docs/RELEASING.md).
+SemVer. Maintainers publish to npm; see [docs/RELEASING.md](docs/RELEASING.md). Found a way around SecretGuardian? Report it privately: see [SECURITY.md](SECURITY.md).

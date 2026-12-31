@@ -10,11 +10,21 @@ permissions:
 
 jobs:
   test:
-    name: Test (Node ${{ matrix.node }})
-    runs-on: ubuntu-latest
+    name: Test (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        node: [20, 22]
+        os: [ubuntu-latest]
+        node: [20, 22, 24]
+        include:
+          - os: windows-latest
+            node: 22
+          - os: macos-latest
+            node: 22
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -30,14 +40,21 @@ jobs:
         run: npm test
       - name: No GPL/AGPL dependencies
         run: npm run check:licenses
+      - name: CLI smoke test
+        run: |
+          node packages/secretguardian/dist/cli.js --version
+          node packages/secretguardian/dist/cli.js check -- "cat .env" && exit 1 || test $? -eq 2
+          node packages/secretguardian/dist/cli.js check -- "git status"
       - name: Plugin bundle is up to date
+        if: matrix.os == 'ubuntu-latest'
         run: |
           npm run bundle:plugin
           git diff --exit-code -- plugin/dist
       - name: Generator still works (new pack + new adapter)
+        if: matrix.os == 'ubuntu-latest'
         run: |
           tmp="$(mktemp -d)"
-          cp -r packages templates scripts package.json vitest.config.ts tsconfig.base.json "$tmp"/
+          cp -r packages templates scripts plugin package.json CHANGELOG.md vitest.config.ts tsconfig.base.json "$tmp"/
           ln -s "$PWD/node_modules" "$tmp/node_modules"
           cd "$tmp"
           node scripts/new.mjs pack example-pack

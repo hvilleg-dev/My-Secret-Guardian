@@ -1,8 +1,8 @@
-# Agents · Agentes
+# Agents
+
+**English** · [Español](agents.es.md)
 
 What SecretGuardian writes for each agent, the docs it was checked against, and known limits. Formats change often: if something here is out of date, please open an issue with a link to the new docs.
-
-Lo que el Guardián de Secretos escribe para cada agente, la documentación revisada y los límites conocidos.
 
 ## Claude Code
 
@@ -36,6 +36,6 @@ Lo que el Guardián de Secretos escribe para cada agente, la documentación revi
 - Gemini CLI allows the action when a hook prints invalid JSON, so the hook always prints JSON (`{}` for allow).
 - `ask` becomes `deny` with a note.
 
-## Not supported yet · Todavía no
+## Not supported yet
 
 Windsurf, Cline, Roo Code, Aider, GitHub Copilot agent, Amp, Grok Build's terminal UI. Each is a good first adapter: see [good-first-issues.md](good-first-issues.md).

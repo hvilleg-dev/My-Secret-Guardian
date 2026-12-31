@@ -1,8 +1,11 @@
 {
   "name": "secretguardian",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "SecretGuardian: one policy file that keeps Claude Code, Codex, Cursor and Gemini CLI away from secrets (.env, SSH keys) and destructive commands. El Guardián de Secretos para agentes de IA.",
   "license": "MIT",
+  "homepage": "https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos#readme",
+  "bugs": { "url": "https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos/issues" },
+  "author": "hvilleg-dev (https://github.com/hvilleg-dev)",
   "type": "module",
   "bin": { "secretguardian": "dist/cli.js" },
   "main": "dist/index.js",
@@ -14,7 +17,7 @@
   "scripts": {
     "build": "tsc -p . && node -e \"require('fs').chmodSync('dist/cli.js',0o755)\""
   },
-  "keywords": ["ai-agents", "agent-security", "claude-code", "codex", "cursor", "gemini-cli", "secrets", "dotenv", "hooks", "devsecops", "seguridad", "agentes-ia", "secretos"],
+  "keywords": ["ai-agents", "agent-security", "ai-safety", "claude-code", "claude-code-plugin", "codex", "openai-codex", "cursor", "gemini-cli", "secrets", "secret-protection", "dotenv", "env", "ssh-keys", "hooks", "pre-tool-use", "guardrails", "tree-sitter", "cli", "devsecops", "seguridad", "agentes-ia", "secretos"],
   "repository": { "type": "git", "url": "git+https://github.com/hvilleg-dev/secret-guardian-guardian-de-secretos.git", "directory": "packages/secretguardian" },
   "dependencies": {
     "picomatch": "4.0.7",
