@@ -10,12 +10,13 @@
 ![No telemetry](https://img.shields.io/badge/telemetry-none-blue)
 
 <p align="center">
-  <img src="docs/assets/demo.svg" alt="secretguardian check results: cat .env, python reading .env, cd plus bash -c, xargs cat, rm -rf ~ and git push --force are denied; curl | sh asks first; npm test is allowed" width="860">
+  <img src="docs/assets/banner.png" alt="SecretGuardian: one policy that keeps AI coding agents away from your secrets and destructive commands. Works with Claude Code, OpenAI Codex, Cursor and Gemini CLI." width="100%">
 </p>
 
 ## Contents
 
 - [Quick start](#quick-start)
+- [See it in action](#see-it-in-action)
 - [Why](#why)
 - [What it does and what it doesn't](#what-it-does-and-what-it-doesnt)
 - [Supported agents](#supported-agents)
@@ -50,6 +51,22 @@ git clone https://github.com/hvilleg-dev/My-Secret-Guardian
 cd My-Secret-Guardian
 npm ci && npm run build && npm link -w secretguardian
 ```
+
+## See it in action
+
+These are real runs against a test project with a fake `.env` (`scripts/screenshots.py` makes them again).
+
+**Test any command against the policy.** Reads of `.env`, even through `find -exec` or `cd && bash -c`, are denied. Printing a token asks first. Normal work is allowed.
+
+<img src="docs/assets/screenshot-check.png" alt="secretguardian check: cat .env, find -exec cat, cd src and bash -c cat ../.env and rm -rf ~ are denied; gh auth token asks; npm test is allowed" width="100%">
+
+**Install for every agent, then confirm nothing can still see your secrets.**
+
+<img src="docs/assets/screenshot-verify.png" alt="secretguardian compile writes files for Claude Code, Codex, Cursor and Gemini CLI; secretguardian verify shows .env and ~/.ssh blocked for all four agents" width="100%">
+
+**What the agent receives** when it tries `cat .env | base64` in Claude Code:
+
+<img src="docs/assets/screenshot-hook.png" alt="The hook answers Claude Code with permissionDecision deny and a reason in English and Spanish" width="100%">
 
 ## Why
 
@@ -122,16 +139,7 @@ Full reference: [docs/policy.md](docs/policy.md).
 
 ## How it works
 
-```mermaid
-flowchart LR
-  P[.secretguardian.yml] --> C[secretguardian compile]
-  C --> N[Native rules per agent]
-  C --> H[Hook in each agent]
-  A[Agent tool call] --> H
-  H --> T[tree-sitter parser<br/>bash + PowerShell]
-  T --> E[Rules + protected files]
-  E --> D{allow / ask / deny}
-```
+<img src="docs/assets/how-it-works.png" alt="Once, secretguardian compile turns .secretguardian.yml into native rules and a hook for each agent. On every tool call, the hook parses the command with tree-sitter, checks rules and protected files, and answers deny, ask or allow." width="100%">
 
 `allow` never approves anything on your behalf: the agent's own permission prompts stay. Agents without `ask` get `deny` with a note that a person must confirm. More in [ARCHITECTURE.md](ARCHITECTURE.md).
 
