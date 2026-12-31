@@ -4,6 +4,7 @@ All notable changes are listed here. This project follows [Semantic Versioning](
 
 ## Unreleased
 
+- TypeScript 6.0.3 and typescript-eslint 8.79 for development. `tsconfig.base.json` now lists `"types": ["node"]`, because TypeScript 6 no longer loads `@types/node` by itself.
 - Dependabot no longer proposes TypeScript 6.1 or newer, which typescript-eslint does not support yet (it breaks `npm ci`).
 
 ## 0.2.0 - 2026-12-31
