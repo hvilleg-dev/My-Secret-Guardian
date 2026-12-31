@@ -76,6 +76,8 @@ const cases: [string, 'allow' | 'ask' | 'deny'][] = [
   ['rm -rf .', 'deny'],
   ['rm -rf ..', 'deny'],
   ['rm -rf ./dist', 'allow'],
+  ['rm -rf /c/Users', 'deny'],
+  ['rm -rf /c/', 'deny'],
   ['rm -rf "$BUILD_DIR"/', 'ask'],
   ['timeout 5 /bin/rm -fr /etc', 'deny'],
   ['echo "rm -rf /" | sh', 'deny'],
@@ -195,7 +197,7 @@ describe('folder changes inside one command line', () => {
     expect(await run('cd config && cat other.yml')).toBe('allow');
   });
   it('checks destructive rules from the new folder', async () => {
-    expect(await run('cd / && rm -rf usr')).toBe('deny');
+    expect(await run('cd src && rm -rf ../src')).toBe('deny');
     expect(await run('cd src && rm -rf dist')).toBe('allow');
   });
 });

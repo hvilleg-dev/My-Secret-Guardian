@@ -1,5 +1,5 @@
 /** Small helpers shared by rule packs. Keep them pure and documented: packs are written by contributors. */
-import { dirname, resolve, sep } from 'node:path';
+import { dirname, posix, resolve, sep } from 'node:path';
 import type { ShellCommand } from 'secretguardian-hooks-core';
 import type { RuleContext } from './types.js';
 
@@ -41,24 +41,45 @@ function expandHome(p: string, home: string): string {
   return p;
 }
 
+const IS_WINDOWS = process.platform === 'win32';
+
+/** Path comparison: Windows paths are case-insensitive. */
+const samePath = (a: string, b: string): boolean => (IS_WINDOWS ? a.toLowerCase() === b.toLowerCase() : a === b);
+
+/** Git Bash / MSYS drive paths on Windows: `/c`, `/c/Windows`, `/c/Users`. */
+const MSYS_DRIVE_CRITICAL = /^\/[a-z](\/(\*|windows|program files( \(x86\))?|users|programdata)?)?\/?$/i;
+
 /**
  * True when deleting or chmod-ing `target` recursively would hit the system, the home
- * folder, the current folder or one of its parents.
+ * folder, the current folder or one of its parents. POSIX paths (`/`, `/etc`) count on
+ * every OS, because agents on Windows usually run Git Bash.
  */
 export function isCriticalTarget(target: string, ctx: Pick<RuleContext, 'cwd' | 'home'>): boolean {
   const raw = target.trim();
   if (raw === '' || raw === '*' || raw === '.*' || raw === '/*' || raw === '~/*' || raw === './*') return true;
-  if (WINDOWS_CRITICAL.test(raw)) return true;
+  if (WINDOWS_CRITICAL.test(raw) || MSYS_DRIVE_CRITICAL.test(raw)) return true;
   const withoutGlob = raw.replace(/[/\\]\*$/, '');
-  const expanded = expandHome(withoutGlob, ctx.home);
-  if (/^[a-z]:/i.test(expanded)) return WINDOWS_CRITICAL.test(expanded);
+  let expanded = expandHome(withoutGlob, ctx.home);
+  if (/^[a-z]:/i.test(expanded)) {
+    if (WINDOWS_CRITICAL.test(expanded)) return true;
+    if (!IS_WINDOWS) return false;
+  } else if (expanded.startsWith('/') && !expanded.startsWith('//')) {
+    const p = posix.resolve(expanded);
+    if (p === '/' || SYSTEM_DIRS.includes(p)) return true;
+    if (IS_WINDOWS) {
+      // /c/Users/me/project -> C:/Users/me/project, so the home and cwd checks below apply
+      const drive = /^\/([a-z])(\/.*)?$/i.exec(p);
+      if (!drive) return false;
+      expanded = `${drive[1]}:${drive[2] ?? '/'}`;
+    }
+  }
   const abs = resolve(ctx.cwd, expanded);
-  const norm = abs.length > 1 && abs.endsWith(sep) ? abs.slice(0, -1) : abs;
-  if (norm === '/' || norm === resolve(ctx.home)) return true;
-  if (SYSTEM_DIRS.includes(norm)) return true;
+  const norm = abs.length > 1 && abs.endsWith(sep) && !/^[a-z]:\\$/i.test(abs) ? abs.slice(0, -1) : abs;
+  if (norm === '/' || samePath(norm, resolve(ctx.home))) return true;
+  if (SYSTEM_DIRS.some((d) => samePath(d, norm))) return true;
   let dir = resolve(ctx.cwd);
   for (;;) {
-    if (dir === norm) return true;
+    if (samePath(dir, norm)) return true;
     const up = dirname(dir);
     if (up === dir) break;
     dir = up;

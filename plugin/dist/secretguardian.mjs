@@ -8492,9 +8492,9 @@ var require_parse = __commonJS({
                 const idx = prev.value.lastIndexOf("[");
                 const pre = prev.value.slice(0, idx);
                 const rest2 = prev.value.slice(idx + 2);
-                const posix = POSIX_REGEX_SOURCE[rest2];
-                if (posix) {
-                  prev.value = pre + posix;
+                const posix2 = POSIX_REGEX_SOURCE[rest2];
+                if (posix2) {
+                  prev.value = pre + posix2;
                   state.backtrack = true;
                   advance();
                   if (!bos.output && tokens.indexOf(prev) === 1) {
@@ -9011,7 +9011,7 @@ var require_picomatch = __commonJS({
         throw new TypeError("Expected pattern to be a non-empty string");
       }
       const opts = options || {};
-      const posix = opts.windows;
+      const posix2 = opts.windows;
       const regex = isState ? picomatch4.compileRe(glob, options) : picomatch4.makeRe(glob, options, false, true);
       const state = regex.state;
       delete regex.state;
@@ -9021,8 +9021,8 @@ var require_picomatch = __commonJS({
         isIgnored = picomatch4(opts.ignore, ignoreOpts, returnState);
       }
       const matcher = (input, returnObject = false) => {
-        const { isMatch, match, output } = picomatch4.test(input, regex, options, { glob, posix });
-        const result = { glob, state, regex, posix, input, output, match, isMatch };
+        const { isMatch, match, output } = picomatch4.test(input, regex, options, { glob, posix: posix2 });
+        const result = { glob, state, regex, posix: posix2, input, output, match, isMatch };
         if (typeof opts.onResult === "function") {
           opts.onResult(result);
         }
@@ -9047,7 +9047,7 @@ var require_picomatch = __commonJS({
       }
       return matcher;
     };
-    picomatch4.test = (input, regex, options, { glob, posix } = {}) => {
+    picomatch4.test = (input, regex, options, { glob, posix: posix2 } = {}) => {
       if (typeof input !== "string") {
         throw new TypeError("Expected input to be a string");
       }
@@ -9055,7 +9055,7 @@ var require_picomatch = __commonJS({
         return { isMatch: false, output: "" };
       }
       const opts = options || {};
-      const format = opts.format || (posix ? utils.toPosixSlashes : null);
+      const format = opts.format || (posix2 ? utils.toPosixSlashes : null);
       let match = input === glob;
       let output = match && format ? format(input) : input;
       if (match === false) {
@@ -9064,16 +9064,16 @@ var require_picomatch = __commonJS({
       }
       if (match === false || opts.capture === true) {
         if (opts.matchBase === true || opts.basename === true) {
-          match = picomatch4.matchBase(input, regex, options, posix);
+          match = picomatch4.matchBase(input, regex, options, posix2);
         } else {
           match = regex.exec(output);
         }
       }
       return { isMatch: Boolean(match), match, output };
     };
-    picomatch4.matchBase = (input, glob, options, posix = options && options.windows) => {
+    picomatch4.matchBase = (input, glob, options, posix2 = options && options.windows) => {
       const regex = glob instanceof RegExp ? glob : picomatch4.makeRe(glob, options);
-      return regex.test(utils.basename(input, { windows: posix }));
+      return regex.test(utils.basename(input, { windows: posix2 }));
     };
     picomatch4.isMatch = (str2, patterns, options) => picomatch4(patterns, options)(str2);
     picomatch4.parse = (pattern, options) => {
@@ -14178,7 +14178,7 @@ import { readFileSync as readFileSync3 } from "node:fs";
 import { join as join7, relative } from "node:path";
 
 // packages/secretguardian/src/packs/helpers.ts
-import { dirname as dirname2, resolve, sep } from "node:path";
+import { dirname as dirname2, posix, resolve, sep } from "node:path";
 function hasShortFlag(args2, letters) {
   return args2.some((a) => /^-[A-Za-z]+$/.test(a) && [...letters].some((l) => a.slice(1).includes(l)));
 }
@@ -14226,20 +14226,34 @@ function expandHome(p, home) {
   if (m) return home + (m[2] ?? "");
   return p;
 }
+var IS_WINDOWS = process.platform === "win32";
+var samePath = (a, b) => IS_WINDOWS ? a.toLowerCase() === b.toLowerCase() : a === b;
+var MSYS_DRIVE_CRITICAL = /^\/[a-z](\/(\*|windows|program files( \(x86\))?|users|programdata)?)?\/?$/i;
 function isCriticalTarget(target, ctx) {
   const raw = target.trim();
   if (raw === "" || raw === "*" || raw === ".*" || raw === "/*" || raw === "~/*" || raw === "./*") return true;
-  if (WINDOWS_CRITICAL.test(raw)) return true;
+  if (WINDOWS_CRITICAL.test(raw) || MSYS_DRIVE_CRITICAL.test(raw)) return true;
   const withoutGlob = raw.replace(/[/\\]\*$/, "");
-  const expanded = expandHome(withoutGlob, ctx.home);
-  if (/^[a-z]:/i.test(expanded)) return WINDOWS_CRITICAL.test(expanded);
+  let expanded = expandHome(withoutGlob, ctx.home);
+  if (/^[a-z]:/i.test(expanded)) {
+    if (WINDOWS_CRITICAL.test(expanded)) return true;
+    if (!IS_WINDOWS) return false;
+  } else if (expanded.startsWith("/") && !expanded.startsWith("//")) {
+    const p = posix.resolve(expanded);
+    if (p === "/" || SYSTEM_DIRS.includes(p)) return true;
+    if (IS_WINDOWS) {
+      const drive = /^\/([a-z])(\/.*)?$/i.exec(p);
+      if (!drive) return false;
+      expanded = `${drive[1]}:${drive[2] ?? "/"}`;
+    }
+  }
   const abs = resolve(ctx.cwd, expanded);
-  const norm = abs.length > 1 && abs.endsWith(sep) ? abs.slice(0, -1) : abs;
-  if (norm === "/" || norm === resolve(ctx.home)) return true;
-  if (SYSTEM_DIRS.includes(norm)) return true;
+  const norm = abs.length > 1 && abs.endsWith(sep) && !/^[a-z]:\\$/i.test(abs) ? abs.slice(0, -1) : abs;
+  if (norm === "/" || samePath(norm, resolve(ctx.home))) return true;
+  if (SYSTEM_DIRS.some((d) => samePath(d, norm))) return true;
   let dir = resolve(ctx.cwd);
   for (; ; ) {
-    if (dir === norm) return true;
+    if (samePath(dir, norm)) return true;
     const up = dirname2(dir);
     if (up === dir) break;
     dir = up;
